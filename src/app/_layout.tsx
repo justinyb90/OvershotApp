@@ -31,7 +31,7 @@ export default function RootLayout() {
 
   return (
     <RoundProvider>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <Stack
         screenOptions={{
           headerShown: false,

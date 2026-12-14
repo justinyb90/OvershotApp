@@ -1,34 +1,34 @@
 // Overshot design tokens (CLAUDE.md section 10). Screens import from here; no hard-coded colors.
-// Polished and approachable: light, calm, one confident accent. Deliberately no red/blue political colors.
-// Text pairs are checked for WCAG AA (4.5:1) on the backgrounds they're used on.
+// The original dark amber/mint look, softened: rounder cards, friendlier type, more breathing room.
+// Deliberately no red/blue/purple political colors. Text pairs are checked for WCAG AA (4.5:1).
 
 export const colors = {
-  /** Soft warm off-white page background. */
-  background: '#F7F5F2',
+  background: '#111318',
   /** Cards. */
-  surface: '#FFFFFF',
-  border: '#E7E3DD',
+  surface: '#1B1E25',
+  border: '#2A2E37',
   /** Slider track, empty bars. */
-  track: '#ECE8E2',
-  text: '#1D1B20',
-  muted: '#625D66',
+  track: '#2A2E37',
+  text: '#F4F2EC',
+  muted: '#A3A7B0',
 
-  /** Violet: primary buttons, your guess, the timer. White text on it is 6.3:1. */
-  primary: '#5B47D6',
-  primaryDeep: '#4A3AB8',
-  primarySoft: '#EEEBFB',
-  onPrimary: '#FFFFFF',
+  /** Amber: primary buttons, your guess, the timer. */
+  primary: '#FFC23D',
+  /** Lighter amber for text on the amber tint. */
+  primaryDeep: '#FFD26B',
+  primarySoft: '#3A3120',
+  onPrimary: '#14151A',
 
-  /** Green: the real number, close answers. */
-  answer: '#0F7A4A',
-  answerBar: '#2BA86A',
-  answerSoft: '#E3F4EB',
+  /** Mint: the real number, close answers. */
+  answer: '#46D99A',
+  answerBar: '#46D99A',
+  answerSoft: '#173A2B',
 
-  disabled: '#E4E0DA',
-  onDisabled: '#7A747E',
+  disabled: '#2F333C',
+  onDisabled: '#9A9FA8',
 } as const;
 
-/** Plus Jakarta Sans throughout: friendly but grown-up. */
+/** Plus Jakarta Sans throughout: friendlier than a techy grotesk, still crisp. */
 export const fonts = {
   display: 'PlusJakartaSans_700Bold',
   displayBold: 'PlusJakartaSans_800ExtraBold',
@@ -55,14 +55,8 @@ export const radius = {
   pill: 999,
 } as const;
 
-/** Very soft card shadow (iOS/web; elevation on Android). */
-export const shadow = {
-  shadowColor: '#1D1B20',
-  shadowOpacity: 0.05,
-  shadowRadius: 12,
-  shadowOffset: { width: 0, height: 4 },
-  elevation: 1,
-} as const;
+/** Cards are separated by surface color and border on dark; no shadow. */
+export const shadow = {} as const;
 
 /** Minimum touch target, in points. */
 export const minTouch = 44;

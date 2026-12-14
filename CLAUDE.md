@@ -12,7 +12,7 @@ Everything not marked is Justin's decision.
 - `mockups/`: `HomeProve.dc.html` (home), `Question.dc.html` (timed question),
   `Reveal.dc.html` (reveal + friends), `Share.dc.html` (share card).
   These were built for a design canvas tool and **won't run on their own** (they rely on a `support.js` runtime and `{{ }}` template holes).
-  Read them as a reference for layout and copy only (colors and fonts changed, see section 10), not as code to reuse.
+  Read them as a visual reference for layout, copy and colors (the font changed, see section 10), not as code to reuse.
 
 ---
 
@@ -256,18 +256,17 @@ A daily Supabase cron job at the drop time publishes the day's question (`publis
 
 ## 10. Visual design
 
-Justin, Dec 14: the original dark look felt too techy and hardcore, and a cartoonish playful version went too far the other way.
-Target: **a polished, approachable consumer app**: light, calm and clean, grown-up but inviting.
-The mockups are still the reference for **layout and copy**, but not for colors or fonts.
+Justin, Dec 14: after trying a light playful look (too childish) and a light off-white one with a purple accent, he prefers the
+**original dark amber/mint look**, kept close to the mockups but a little softer and less "techy". No purple.
 
-- Light and calm: warm off-white `#F7F5F2` background, white cards with a thin border `#E7E3DD` and a very soft shadow,
-  text `#1D1B20`, muted text `#625D66`. Deliberately avoids red/blue political colors.
-- One confident accent: **violet `#5B47D6`** (primary buttons, your guess, timer, "Prove it.") with white text;
-  **green `#0F7A4A`** for the real number (bar `#2BA86A`). Light tints of each for chips and pills.
-- Font: **Plus Jakarta Sans** throughout (ExtraBold for headings and big numbers, Medium/SemiBold for body).
-- Shapes: rounded corners (14–20), flat buttons, small pill labels. No emoji decorations, swashes or 3D buttons.
+- Dark: background `#111318`, cards `#1B1E25` with a `#2A2E37` border, text `#F4F2EC`, muted text `#A3A7B0`.
+  Deliberately avoids red/blue/purple political colors.
+- Accent **amber `#FFC23D`** (primary buttons with dark text, your guess, timer, "Prove it.");
+  **mint `#46D99A`** for the real number. Dark tints of each (`#3A3120`, `#173A2B`) for chips and pills.
+- Font: **Plus Jakarta Sans** throughout (ExtraBold headings and big numbers, Medium/SemiBold body): friendlier than Space Grotesk.
+- Shapes: rounded corners (14–20), flat buttons, small pill labels, generous spacing. No emoji decorations.
 - Reveal shows a short, encouraging reaction pill ("Bullseye", "So close", "Not bad", "Surprised?"), never shaming copy.
-- Logo: a target with a violet line shooting past it.
+- Logo: a target with an amber line shooting past it.
 - Touch targets ≥ 44 px; text contrast ≥ 4.5:1 (checked for every text/background pair in `src/theme.ts`).
 - Put these in one `src/theme.ts`; don't hard-code colors in screens.
 
