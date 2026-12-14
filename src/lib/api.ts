@@ -84,9 +84,30 @@ const KNOWN: GameErrorCode[] = [
   'not_finished',
 ];
 
+/** Give up on a request after this long, so screens show an error instead of spinning forever. */
+const TIMEOUT_MS = 12_000;
+
 async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.rpc(fn, args);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new GameError('network', `${fn}: no answer from the server after ${TIMEOUT_MS / 1000}s`)),
+      TIMEOUT_MS,
+    );
+  });
+  let result;
+  try {
+    result = await Promise.race([supabase.rpc(fn, args), timeout]);
+  } catch (e) {
+    console.warn('[overshot]', fn, e);
+    if (e instanceof GameError) throw e;
+    throw new GameError('network', `${fn}: ${e instanceof Error ? e.message : String(e)}`);
+  } finally {
+    clearTimeout(timer);
+  }
+  const { data, error } = result;
   if (error) {
+    console.warn('[overshot]', fn, error.message);
     const code = KNOWN.find((k) => error.message.includes(k)) ?? 'network';
     throw new GameError(code, error.message);
   }

@@ -17,19 +17,24 @@ export default function Home() {
   const { displayName, signOut } = useAuth();
   const round = useRound();
   const [today, setToday] = useState<Today | null>(null);
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoadError(false);
-    try {
-      setToday(await api.getToday());
-    } catch {
-      setLoadError(true);
-    }
+  const apply = useCallback((r: Awaited<ReturnType<typeof fetchToday>>) => {
+    if (r.today) setToday(r.today);
+    setLoadError(r.error);
   }, []);
+  const load = useCallback(async () => apply(await fetchToday()), [apply]);
 
+  // Load when the screen first appears, and again whenever it comes back into focus.
+  useEffect(() => {
+    let live = true;
+    fetchToday().then((r) => live && apply(r));
+    return () => {
+      live = false;
+    };
+  }, [apply]);
   useFocusEffect(
     useCallback(() => {
       load();
@@ -97,7 +102,7 @@ export default function Home() {
         <View style={styles.cta}>
           {loadError ? (
             <>
-              <Message tone="warn">Couldn’t reach the server. Check your connection.</Message>
+              <Message tone="warn">{`Couldn’t load today’s question. (${loadError})`}</Message>
               <Button label="Try again" variant="secondary" onPress={load} />
             </>
           ) : (
@@ -152,6 +157,14 @@ export default function Home() {
       )}
     </Screen>
   );
+}
+
+async function fetchToday(): Promise<{ today: Today | null; error: string | null }> {
+  try {
+    return { today: await api.getToday(), error: null };
+  } catch (e) {
+    return { today: null, error: e instanceof Error ? e.message : String(e) };
+  }
 }
 
 /** Live "4h 12m" until `to`; reloads the home screen when the new question unlocks. */
