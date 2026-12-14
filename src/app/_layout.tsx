@@ -9,9 +9,12 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { supabaseConfigured } from '@/lib/supabase';
+import { AuthProvider, useAuth } from '@/state/auth';
 import { RoundProvider } from '@/state/round';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -23,26 +26,73 @@ export default function RootLayout() {
     PlusJakartaSans_800ExtraBold,
   });
 
-  useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync();
-  }, [loaded, error]);
-
   if (!loaded && !error) return null;
+  if (!supabaseConfigured) return <NotConfigured />;
 
   return (
-    <RoundProvider>
-      <StatusBar style="light" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-          animation: 'fade',
-        }}>
+    <AuthProvider>
+      <RoundProvider>
+        <StatusBar style="light" />
+        <Routes />
+      </RoundProvider>
+    </AuthProvider>
+  );
+}
+
+function Routes() {
+  const { session, displayName } = useAuth();
+  const checking = session === undefined || (session !== null && displayName === undefined);
+
+  useEffect(() => {
+    if (!checking) SplashScreen.hideAsync();
+  }, [checking]);
+
+  if (checking) return null;
+
+  const signedIn = session !== null;
+  const hasProfile = signedIn && displayName !== null;
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+        animation: 'fade',
+      }}>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="sign-in" />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && !hasProfile}>
+        <Stack.Screen name="profile" />
+      </Stack.Protected>
+      <Stack.Protected guard={hasProfile}>
         <Stack.Screen name="index" />
         {/* No swipe-back mid-question or from the reveal: one honest attempt. */}
         <Stack.Screen name="question" options={{ gestureEnabled: false }} />
         <Stack.Screen name="reveal" options={{ gestureEnabled: false }} />
-      </Stack>
-    </RoundProvider>
+      </Stack.Protected>
+    </Stack>
   );
 }
+
+/** Shown when .env is missing, instead of a crash. */
+function NotConfigured() {
+  useEffect(() => {
+    SplashScreen.hideAsync();
+  }, []);
+  return (
+    <View style={styles.missing}>
+      <Text style={styles.title}>Almost there</Text>
+      <Text style={styles.body}>
+        The app can’t find its Supabase settings. In the OvershotApp folder, copy .env.example to .env, then stop and
+        restart npx expo start.
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  missing: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', padding: 32, gap: 12 },
+  title: { fontFamily: fonts.displayBold, fontSize: 28, color: colors.text },
+  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.muted },
+});

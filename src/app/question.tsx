@@ -1,24 +1,27 @@
 import * as Haptics from 'expo-haptics';
 import { Redirect, router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { GuessSlider } from '@/components/guess-slider';
+import { Message } from '@/components/message';
 import { Screen } from '@/components/screen';
 import { TimerRing } from '@/components/timer-ring';
-import { ANSWER_WINDOW_SECONDS } from '@/lib/scoring';
 import { useRound } from '@/state/round';
 import { colors, fonts, radius, shadow } from '@/theme';
 
 export default function QuestionScreen() {
   const round = useRound();
-  const { question, startedAt, result } = round;
+  const { attempt, deadline } = round;
   const [guess, setGuess] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const sent = useRef(false);
 
-  const elapsed = startedAt === null ? 0 : (now - startedAt) / 1000;
-  const remaining = Math.max(0, ANSWER_WINDOW_SECONDS - elapsed);
+  const windowSeconds = attempt?.answer_window_seconds ?? 15;
+  const remaining = deadline === null ? windowSeconds : Math.max(0, (deadline - now) / 1000);
   const expired = remaining <= 0;
 
   useEffect(() => {
@@ -26,23 +29,40 @@ export default function QuestionScreen() {
     return () => clearInterval(id);
   }, []);
 
-  useEffect(() => {
-    if (expired && !result) {
-      round.timeOut();
-      router.replace('/reveal');
-    }
-  }, [expired, result, round]);
+  // Sends the answer (or null when time ran out). The server checks the time itself.
+  const submit = useCallback(
+    async (value: number | null) => {
+      if (sent.current) return;
+      sent.current = true;
+      setSending(true);
+      setError(null);
+      try {
+        await round.lock(value);
+        router.replace('/reveal');
+      } catch {
+        sent.current = false;
+        setSending(false);
+        setError('Couldn’t send your answer. Check your connection and tap again.');
+      }
+    },
+    [round],
+  );
 
-  if (!question || startedAt === null) return <Redirect href="/" />;
+  useEffect(() => {
+    if (expired && !sent.current && !error) submit(null);
+  }, [expired, error, submit]);
+
+  if (!attempt) return <Redirect href="/" />;
+  const { question } = attempt;
 
   const onLock = () => {
     if (guess === null) return;
     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    round.lock(guess);
-    router.replace('/reveal');
+    submit(guess);
   };
 
-  const fraction = remaining / ANSWER_WINDOW_SECONDS;
+  const unit = question.unit;
+  const fraction = remaining / windowSeconds;
 
   return (
     <Screen>
@@ -61,7 +81,7 @@ export default function QuestionScreen() {
       <View style={styles.answer}>
         <Text style={[styles.big, guess === null && styles.bigGhost]} accessibilityLiveRegion="polite">
           {guess === null ? '–' : guess}
-          {question.unit}
+          {unit}
         </Text>
         <Text style={styles.hint}>Drag to your answer</Text>
         <GuessSlider
@@ -72,15 +92,37 @@ export default function QuestionScreen() {
           accessibilityLabel="Your answer"
         />
         <View style={styles.scale}>
-          <Text style={styles.scaleText}>{question.min}{question.unit}</Text>
-          <Text style={styles.scaleText}>{(question.min + question.max) / 2}{question.unit}</Text>
-          <Text style={styles.scaleText}>{question.max}{question.unit}</Text>
+          <Text style={styles.scaleText}>
+            {question.min}
+            {unit}
+          </Text>
+          <Text style={styles.scaleText}>
+            {(question.min + question.max) / 2}
+            {unit}
+          </Text>
+          <Text style={styles.scaleText}>
+            {question.max}
+            {unit}
+          </Text>
         </View>
       </View>
 
       <View style={styles.cta}>
-        <Button label="Lock it in" onPress={onLock} disabled={guess === null} />
-        <Text style={styles.rule}>Leaving the app now forfeits today.</Text>
+        {error ? (
+          <>
+            <Button label="Send again" onPress={() => submit(expired ? null : guess)} disabled={sending} />
+            <Message tone="warn">{error}</Message>
+          </>
+        ) : (
+          <>
+            <Button
+              label={sending ? 'Locking in…' : 'Lock it in'}
+              onPress={onLock}
+              disabled={guess === null || sending || expired}
+            />
+            <Text style={styles.rule}>Leaving the app now forfeits today.</Text>
+          </>
+        )}
       </View>
     </Screen>
   );

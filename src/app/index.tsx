@@ -1,35 +1,90 @@
-import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Logo } from '@/components/logo';
+import { Message } from '@/components/message';
 import { Screen } from '@/components/screen';
 import { TAGLINE } from '@/copy';
-import { ANSWER_WINDOW_SECONDS } from '@/lib/scoring';
+import { api, GameError, type Today } from '@/lib/api';
+import { formatCountdown } from '@/lib/standing';
+import { useAuth } from '@/state/auth';
 import { useRound } from '@/state/round';
 import { colors, fonts, radius, shadow } from '@/theme';
 
-const FACTS = [
-  { value: '1', label: 'question a day' },
-  { value: `${ANSWER_WINDOW_SECONDS}s`, label: 'to answer' },
-  { value: '1', label: 'try' },
-];
-
 export default function Home() {
+  const { displayName, signOut } = useAuth();
   const round = useRound();
+  const [today, setToday] = useState<Today | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const onReady = () => {
-    round.start();
-    router.push('/question');
+  const load = useCallback(async () => {
+    setLoadError(false);
+    try {
+      setToday(await api.getToday());
+    } catch {
+      setLoadError(true);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+
+  const onReady = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await round.start();
+      router.push('/question');
+    } catch (e) {
+      if (e instanceof GameError && (e.code === 'already_played' || e.code === 'no_question_today')) {
+        await load();
+      } else {
+        setError('Couldn’t start. Check your connection and try again.');
+      }
+    } finally {
+      setBusy(false);
+    }
   };
+
+  const seeResult = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await round.loadReveal();
+      router.push('/reveal');
+    } catch {
+      setError('Couldn’t load your result. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onSignOut = async () => {
+    round.reset();
+    await signOut();
+  };
+
+  const finished = today?.attempt_status && today.attempt_status !== 'in_progress';
+  const missed = today?.attempt_status === 'timed_out' || today?.attempt_status === 'forfeited';
 
   return (
     <Screen>
       <View style={styles.header}>
         <Logo />
+        <Pressable accessibilityRole="button" onPress={onSignOut} hitSlop={8} style={styles.signOut}>
+          <Text style={styles.signOutText}>Sign out</Text>
+        </Pressable>
       </View>
 
       <View style={styles.hero}>
+        {displayName ? <Text style={styles.hi}>Hi, {displayName}</Text> : null}
         <Text style={styles.tagline} accessibilityRole="header">
           {TAGLINE.setup}
           {'\n'}
@@ -38,29 +93,91 @@ export default function Home() {
         <Text style={styles.sub}>A quick daily guess about the world around you. See how close you get.</Text>
       </View>
 
-      <View style={styles.card}>
-        {FACTS.map((f, i) => (
-          <View key={f.label} style={[styles.fact, i > 0 && styles.factDivider]}>
-            <Text style={styles.factValue}>{f.value}</Text>
-            <Text style={styles.factLabel}>{f.label}</Text>
+      {!today ? (
+        <View style={styles.cta}>
+          {loadError ? (
+            <>
+              <Message tone="warn">Couldn’t reach the server. Check your connection.</Message>
+              <Button label="Try again" variant="secondary" onPress={load} />
+            </>
+          ) : (
+            <ActivityIndicator color={colors.primary} accessibilityLabel="Loading" />
+          )}
+        </View>
+      ) : finished ? (
+        <>
+          <View style={styles.card}>
+            <Text style={styles.cardEyebrow}>Question #{today.question_number} · done</Text>
+            <Text style={styles.cardBig}>{missed ? '❌ Missed' : `${today.score ?? 0} points`}</Text>
+            <Text style={styles.cardNote}>
+              {missed ? 'The clock ran out today.' : 'Your answer is locked in.'} Next question in{' '}
+              <Countdown to={today.next_game_at} onDone={load} />.
+            </Text>
           </View>
-        ))}
-      </View>
-
-      <View style={styles.cta}>
-        <Button label="I'm ready" onPress={onReady} />
-        <Text style={styles.rule}>{ANSWER_WINDOW_SECONDS} seconds. Stay in the app.</Text>
-      </View>
+          <View style={styles.cta}>
+            <Button label={busy ? 'Loading…' : 'See today’s result'} onPress={seeResult} disabled={busy} />
+            {error && <Message tone="warn">{error}</Message>}
+          </View>
+        </>
+      ) : today.question_number === null ? (
+        <View style={styles.card}>
+          <Text style={styles.cardBig}>No question today</Text>
+          <Text style={styles.cardNote}>
+            Check back in <Countdown to={today.next_game_at} onDone={load} />.
+          </Text>
+        </View>
+      ) : (
+        <>
+          <View style={styles.facts}>
+            {[
+              { value: `#${today.question_number}`, label: 'today' },
+              { value: `${today.answer_window_seconds}s`, label: 'to answer' },
+              { value: '1', label: 'try' },
+            ].map((f, i) => (
+              <View key={f.label} style={[styles.fact, i > 0 && styles.factDivider]}>
+                <Text style={styles.factValue}>{f.value}</Text>
+                <Text style={styles.factLabel}>{f.label}</Text>
+              </View>
+            ))}
+          </View>
+          <View style={styles.cta}>
+            <Button label={busy ? 'Starting…' : 'I’m ready'} onPress={onReady} disabled={busy} />
+            {error ? (
+              <Message tone="warn">{error}</Message>
+            ) : (
+              <Text style={styles.rule}>{today.answer_window_seconds} seconds. Stay in the app.</Text>
+            )}
+          </View>
+        </>
+      )}
     </Screen>
   );
 }
 
+/** Live "4h 12m" until `to`; reloads the home screen when the new question unlocks. */
+function Countdown({ to, onDone }: { to: string; onDone: () => void }) {
+  const target = Date.parse(to);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  const left = target - now;
+  useEffect(() => {
+    if (left <= 0) onDone();
+  }, [left, onDone]);
+  return <Text style={styles.countdown}>{formatCountdown(Math.max(0, left))}</Text>;
+}
+
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 },
+  signOut: { minHeight: 44, justifyContent: 'center' },
+  signOutText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.muted },
   hero: { flexGrow: 1, justifyContent: 'center', gap: 16 },
+  hi: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.muted },
   tagline: { fontFamily: fonts.displayBold, fontSize: 46, lineHeight: 52, letterSpacing: -1.2, color: colors.text },
   sub: { fontFamily: fonts.body, fontSize: 17, lineHeight: 25, color: colors.muted },
-  card: {
+  facts: {
     flexDirection: 'row',
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -73,6 +190,19 @@ const styles = StyleSheet.create({
   factDivider: { borderLeftWidth: 1, borderLeftColor: colors.border },
   factValue: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.text },
   factLabel: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 20,
+    gap: 6,
+    ...shadow,
+  },
+  cardEyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.muted },
+  cardBig: { fontFamily: fonts.displayBold, fontSize: 30, letterSpacing: -0.6, color: colors.text },
+  cardNote: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.muted },
+  countdown: { fontFamily: fonts.bodyBold, color: colors.text },
   cta: { gap: 12 },
   rule: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: 'center' },
 });
