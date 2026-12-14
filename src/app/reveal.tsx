@@ -22,7 +22,7 @@ export default function Reveal() {
     </>
   ) : result.score.direction === 'exact' ? (
     <>
-      <Text style={{ color: colors.mint }}>Dead on.</Text> Your gut nailed it.
+      <Text style={{ color: colors.mint }}>Dead on.</Text> You nailed it.
     </>
   ) : (
     <>
@@ -61,7 +61,7 @@ export default function Reveal() {
             </Text>
           </View>
           <View style={{ gap: 2, alignItems: 'flex-end' }}>
-            <Text style={styles.label}>Your gut</Text>
+            <Text style={styles.label}>Your guess</Text>
             <Text style={[styles.num, { color: answered ? colors.amber : colors.muted }]}>
               {answered ? `${result.guess}${question.unit}` : '❌'}
             </Text>

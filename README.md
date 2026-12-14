@@ -1,6 +1,6 @@
 # Overshot
 
-**Think you know? Prove it.** A daily gut-guess game: one question, 15 seconds, a slider, and the real number.
+**Think you know? Prove it.** A daily guessing game: one question, 15 seconds, a slider, and the real number.
 
 Built with React Native + Expo (SDK 58, Expo Router, TypeScript strict). The product and build spec is [`CLAUDE.md`](CLAUDE.md);
 visual references are in [`mockups/`](mockups/) and the first questions in [`question-bank.md`](question-bank.md).
@@ -14,7 +14,7 @@ visual references are in [`mockups/`](mockups/) and the first questions in [`que
 
 You need [Node.js](https://nodejs.org) 20+ on your computer and the **Expo Go** app on your phone
 ([iOS](https://apps.apple.com/app/expo-go/id982107779) / [Android](https://play.google.com/store/apps/details?id=host.exp.exponent)).
-No Expo account is needed for this.
+Expo Go may ask you to sign in with a free Expo account.
 
 ```bash
 git clone https://github.com/justinyb90/OvershotApp.git

@@ -9,8 +9,8 @@ Everything not marked is Justin's decision.
 
 ### Files next to this one
 - `question-bank.md`: batch 1, 13 questions with sources.
-- `mockups/`: `Main.dc.html` (home, old tagline A), `HomeProve.dc.html` (home, tagline B: the one in use), `Question.dc.html` (timed question),
-  `Reveal.dc.html` (reveal + friends), `Share.dc.html` (two share cards).
+- `mockups/`: `HomeProve.dc.html` (home), `Question.dc.html` (timed question),
+  `Reveal.dc.html` (reveal + friends), `Share.dc.html` (share card).
   These were built for a design canvas tool and **won't run on their own** (they rely on a `support.js` runtime and `{{ }}` template holes).
   Read them as a visual reference for layout, copy, colors and type, not as code to reuse.
 
@@ -19,18 +19,19 @@ Everything not marked is Justin's decision.
 ## 1. What Overshot is
 
 A daily mobile game. Each day every player gets the same question with a numeric answer, usually a percentage, from real
-polling or official data. You guess with your gut using a slider, then see the real number and how far off you were.
+polling or official data. You guess using a slider, then see the real number and how far off you were.
 The goal is to correct common misperceptions held by people on all sides of politics and social issues.
 It should feel like Wordle or BeReal, not a civics lesson.
 
 - **Name:** Overshot
-- **Tagline:** "Think you know? Prove it." (Justin, Dec 14; replaces "Your gut vs. the numbers." everywhere: home, share card, store listing).
-  Follow `HomeProve.dc.html` and Share "Tagline B".
+- **Tagline:** "Think you know? Prove it." (Justin, Dec 14; replaces the earlier tagline everywhere: home, share card, store listing).
+  Follow `HomeProve.dc.html` and the share card in `Share.dc.html`.
 
 ### Hard product rules (never break these)
 1. **Never use "facts", "truth" or "fact-check"** in branding or UI copy; they read as politically loaded.
    Use "the number", "the data", "the real number", "off by", "overshot / undershot".
    **[GUESS]** also avoid "misinformation" and "wrong" in UI copy, for the same reason.
+   **Never use "gut"** anywhere in branding, UI copy or docs (Justin, Dec 14). Say "your guess" / "your answer".
 2. **Never label users by political bias.** Score and compare on accuracy only. No political-lean labels anywhere.
 3. **Never ask for political affiliation** (sensitive data under California privacy law).
 4. **No red/blue political colors.** See section 10 for the palette.
@@ -70,7 +71,7 @@ log the data now so it can be added).
 
 ## 4. Core loop and screens
 
-1. **Home** (`Main.dc.html` / `HomeProve.dc.html`): streak, tagline, "N friends played today — answer to unlock their results",
+1. **Home** (`HomeProve.dc.html`): streak, tagline, "N friends played today — answer to unlock their results",
    and an **I'm ready** button. Short rule line near the button: "15 seconds. Stay in the app."
    After playing: today's result summary, friends, countdown to the next question. After a forfeit: ❌ and the pass offer.
 2. **Question** (`Question.dc.html`): tapping I'm ready reveals the question and starts a **15-second timer** (countdown ring).

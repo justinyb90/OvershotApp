@@ -15,7 +15,7 @@ type Props = {
 
 const THUMB = 30;
 
-export function GutSlider({ value, min, max, onChange, accessibilityLabel }: Props) {
+export function GuessSlider({ value, min, max, onChange, accessibilityLabel }: Props) {
   const track = useRef<ComponentRef<typeof View>>(null);
   const box = useRef({ x: 0, width: 1 });
   const [width, setWidth] = useState(0);

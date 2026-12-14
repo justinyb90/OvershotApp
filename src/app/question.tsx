@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { GutSlider } from '@/components/gut-slider';
+import { GuessSlider } from '@/components/guess-slider';
 import { Screen } from '@/components/screen';
 import { TimerRing } from '@/components/timer-ring';
 import { ANSWER_WINDOW_SECONDS } from '@/lib/scoring';
@@ -63,13 +63,13 @@ export default function QuestionScreen() {
           {guess === null ? '–' : guess}
           {question.unit}
         </Text>
-        <Text style={styles.hint}>Drag to your gut answer</Text>
-        <GutSlider
+        <Text style={styles.hint}>Drag to your answer</Text>
+        <GuessSlider
           value={guess}
           min={question.min}
           max={question.max}
           onChange={setGuess}
-          accessibilityLabel="Your gut answer"
+          accessibilityLabel="Your answer"
         />
         <View style={styles.scale}>
           <Text style={styles.scaleText}>{question.min}{question.unit}</Text>
