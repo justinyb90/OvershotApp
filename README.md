@@ -1,6 +1,6 @@
 # Overshot
 
-**Your gut vs. the numbers.** A daily gut-guess game: one question, 15 seconds, a slider, and the real number.
+**Think you know? Prove it.** A daily gut-guess game: one question, 15 seconds, a slider, and the real number.
 
 Built with React Native + Expo (SDK 58, Expo Router, TypeScript strict). The product and build spec is [`CLAUDE.md`](CLAUDE.md);
 visual references are in [`mockups/`](mockups/) and the first questions in [`question-bank.md`](question-bank.md).

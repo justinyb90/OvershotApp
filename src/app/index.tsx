@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Logo } from '@/components/logo';
 import { Screen } from '@/components/screen';
+import { TAGLINE } from '@/copy';
 import { ANSWER_WINDOW_SECONDS } from '@/lib/scoring';
 import { useRound } from '@/state/round';
 import { colors, fonts } from '@/theme';
@@ -24,10 +25,10 @@ export default function Home() {
 
       <View style={styles.hero}>
         <Text style={styles.tagline} accessibilityRole="header">
-          Your gut <Text style={{ color: colors.amber }}>vs.</Text> the numbers.
+          {TAGLINE.setup} <Text style={{ color: colors.amber }}>{TAGLINE.punch}</Text>
         </Text>
         <Text style={styles.sub}>
-          One question a day. {ANSWER_WINDOW_SECONDS} seconds to answer. See how close your gut really is.
+          One question a day. {ANSWER_WINDOW_SECONDS} seconds to answer. No googling, no second chances.
         </Text>
       </View>
 

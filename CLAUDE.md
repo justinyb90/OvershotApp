@@ -9,7 +9,7 @@ Everything not marked is Justin's decision.
 
 ### Files next to this one
 - `question-bank.md`: batch 1, 13 questions with sources.
-- `mockups/`: `Main.dc.html` (home, tagline A), `HomeProve.dc.html` (home, tagline B), `Question.dc.html` (timed question),
+- `mockups/`: `Main.dc.html` (home, old tagline A), `HomeProve.dc.html` (home, tagline B: the one in use), `Question.dc.html` (timed question),
   `Reveal.dc.html` (reveal + friends), `Share.dc.html` (two share cards).
   These were built for a design canvas tool and **won't run on their own** (they rely on a `support.js` runtime and `{{ }}` template holes).
   Read them as a visual reference for layout, copy, colors and type, not as code to reuse.
@@ -24,7 +24,8 @@ The goal is to correct common misperceptions held by people on all sides of poli
 It should feel like Wordle or BeReal, not a civics lesson.
 
 - **Name:** Overshot
-- **Tagline:** "Your gut vs. the numbers." ("Think you know? Prove it." is still an option for the home screen.)
+- **Tagline:** "Think you know? Prove it." (Justin, Dec 14; replaces "Your gut vs. the numbers." everywhere: home, share card, store listing).
+  Follow `HomeProve.dc.html` and Share "Tagline B".
 
 ### Hard product rules (never break these)
 1. **Never use "facts", "truth" or "fact-check"** in branding or UI copy; they read as politically loaded.
