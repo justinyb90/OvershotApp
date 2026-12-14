@@ -1,0 +1,321 @@
+# Overshot: build spec (CLAUDE.md)
+
+Read this file at the start of every session. It is the source of truth for what Overshot v1 is.
+If code and this file disagree, ask before changing either.
+
+Items marked **[GUESS]** are defaults Claude filled in where Justin's decisions didn't cover something.
+Keep them unless Justin says otherwise, and list any you change in the commit message.
+Everything not marked is Justin's decision.
+
+### Files next to this one
+- `question-bank.md`: batch 1, 13 questions with sources.
+- `mockups/`: `Main.dc.html` (home, tagline A), `HomeProve.dc.html` (home, tagline B), `Question.dc.html` (timed question),
+  `Reveal.dc.html` (reveal + friends), `Share.dc.html` (two share cards).
+  These were built for a design canvas tool and **won't run on their own** (they rely on a `support.js` runtime and `{{ }}` template holes).
+  Read them as a visual reference for layout, copy, colors and type, not as code to reuse.
+
+---
+
+## 1. What Overshot is
+
+A daily mobile game. Each day every player gets the same question with a numeric answer, usually a percentage, from real
+polling or official data. You guess with your gut using a slider, then see the real number and how far off you were.
+The goal is to correct common misperceptions held by people on all sides of politics and social issues.
+It should feel like Wordle or BeReal, not a civics lesson.
+
+- **Name:** Overshot
+- **Tagline:** "Your gut vs. the numbers." ("Think you know? Prove it." is still an option for the home screen.)
+
+### Hard product rules (never break these)
+1. **Never use "facts", "truth" or "fact-check"** in branding or UI copy; they read as politically loaded.
+   Use "the number", "the data", "the real number", "off by", "overshot / undershot".
+   **[GUESS]** also avoid "misinformation" and "wrong" in UI copy, for the same reason.
+2. **Never label users by political bias.** Score and compare on accuracy only. No political-lean labels anywhere.
+3. **Never ask for political affiliation** (sensitive data under California privacy law).
+4. **No red/blue political colors.** See section 10 for the palette.
+5. **One honest attempt per day.** Only the first locked answer counts. No retries.
+6. **Every question shows its source** (name, year, link) on the reveal.
+7. 13+ age rating. Minimal data collection.
+
+---
+
+## 2. v1 scope
+
+**In v1:** sign-in, daily question, timer + slider, reveal with score/percentile/speed, streaks, background-forfeit,
+weekly pass, friends (link + contacts) with answer-to-unlock, share card image, daily push, TestFlight beta.
+
+**Out of scope for v1:** comments/chat, public leaderboards, asking for political affiliation, ads,
+improbable-streak detection (later: quietly leave statistically improbable perfect streaks out of leaderboards;
+log the data now so it can be added).
+
+---
+
+## 3. Tech stack
+
+- **App:** React Native + Expo (latest stable SDK at creation: `npx create-expo-app@latest`), TypeScript strict, Expo Router.
+  iOS first, Android from the same code. Test on device with Expo Go; build with EAS.
+- **Backend:** Supabase: auth, Postgres, Row Level Security, RPC functions, a scheduled job to publish the daily question,
+  push notifications via Expo push.
+- **Server-side timing:** store `started_at` and `locked_at` on the server so the timer can't be faked on the client.
+- **Libraries (expected):** `@supabase/supabase-js`, `react-native-gesture-handler` + `react-native-reanimated` (slider),
+  `react-native-svg` (timer ring), `expo-screen-capture` (screenshot listener), `expo-notifications`, `expo-contacts`,
+  `react-native-view-shot` + `expo-sharing` (share card), `expo-haptics`, `expo-font` (Space Grotesk, Inter).
+  Check each library's current docs before installing.
+- **Tests:** Jest for pure logic (scoring, streaks, dates). SQL tests for RPCs where practical.
+- **Secrets:** only the Supabase anon key goes in the app (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` in a git-ignored `.env`).
+  The service_role key never goes in the app or the repo.
+
+---
+
+## 4. Core loop and screens
+
+1. **Home** (`Main.dc.html` / `HomeProve.dc.html`): streak, tagline, "N friends played today — answer to unlock their results",
+   and an **I'm ready** button. Short rule line near the button: "15 seconds. Stay in the app."
+   After playing: today's result summary, friends, countdown to the next question. After a forfeit: ❌ and the pass offer.
+2. **Question** (`Question.dc.html`): tapping I'm ready reveals the question and starts a **15-second timer** (countdown ring).
+   The user drags a slider (0–100 for percentage questions) and taps **Lock it in**.
+   - The question text is not on the device before I'm ready is tapped.
+   - **[GUESS]** The slider starts with no value (thumb ghosted at center) to avoid anchoring; Lock it in is disabled until it's touched.
+3. **Reveal** (`Reveal.dc.html`): the real number vs. the guess on one bar, "You overshot/undershot by X points",
+   percentile among all players today, answer speed, streak, source citation. Friends' answers for the day are unlocked here.
+4. **Friends:** list with today's status (🔒 until you answer, then score / off by / ❌ / not played yet), rank among friends,
+   add friends by invite link or from contacts (with clear permission prompts), pending requests.
+5. **Share card** (`Share.dc.html`): question number, "Off by X", percentile, speed, a 7-day strip, streak, tagline.
+   Rendered as an image for Messages, Instagram and so on. Forfeited day shows ❌. **[GUESS]** Never show the real number (spoiler).
+6. **[GUESS] Onboarding:** 3 short cards (how it works, scoring, stay-in-the-app rule), skippable.
+7. **[GUESS] Sign in:** email 6-digit code (Supabase OTP), then display name. Confirm 13+. No social login in v1.
+8. **[GUESS] Settings:** reminder time, sign out, delete account (Apple requires in-app account deletion), privacy policy and terms links.
+
+---
+
+## 5. Scoring (Justin's proposal; tune later)
+
+```
+accuracy = max(0, 100 - abs(guess - actual) * 2)     -- off by 50+ points scores 0
+speed    = max(0, 1 - seconds / 15)                 -- 1.0 instant, 0 at the buzzer
+bonus    = round(20 * speed * accuracy / 100)        -- speed bonus, scaled by accuracy
+score    = accuracy + bonus                          -- max 120
+```
+
+- Display **"off by X points"** prominently. Closeness matters more than right/wrong.
+- Rank: today's **percentile among all players**, plus **rank among friends**.
+- `seconds` = `locked_at - started_at`, measured on the server.
+- Scoring runs on the server (Postgres function), mirrored in `src/lib/scoring.ts` with unit tests that check both give the same numbers.
+- **[GUESS] Non-percentage questions:** measure error in percent of the slider range, `abs(guess - actual) * 100 / (max - min)`,
+  so the same formula works. For 0–100 questions this is identical to the formula above.
+- **[GUESS] Percentile:** share of today's answered attempts with a lower score; show as "Top X%".
+  Forfeits/timeouts are left out. Compute live and label "so far" until the day ends; store the value at lock time in `attempts.percentile`.
+  With fewer than 20 players today, show "Rank 3 of 12" instead.
+- **A wrong guess gets no speed bonus** (Justin, Dec 14). **[GUESS]** "Wrong" = accuracy 0 (off by 50+ points), and the bonus
+  shrinks in proportion to accuracy in between, so there's no cliff: off by 5 at 3 s → accuracy 90, bonus round(20 × 0.8 × 0.9) = 14;
+  off by 30 at 3 s → accuracy 40, bonus 6; off by 50+ → 0 + 0. Fast random guesses earn almost nothing.
+
+---
+
+## 6. Anti-cheat rules (decided)
+
+- The question text is hidden until **I'm ready** is tapped, and is **never shown in a push notification**.
+- **15-second answer window.** If the timer runs out with no locked answer, the day is a **miss** (`timed_out`).
+- **Leaving the app after starting forfeits the day:** no points, the day shows ❌, the streak breaks.
+  Detect with the `AppState` change to `background`. Do **not** penalize `inactive` (notification banner, Control Center pull-down).
+- **One "life happens" pass per week:** lets the user redo a forfeited day (e.g. after an incoming call).
+- **Only the first locked answer counts;** no retries.
+- **Screenshots** during a question can't be blocked. Log them for review (`expo-screen-capture` listener).
+
+### How to implement them
+1. I'm ready → RPC `start_attempt()`: refuses if the user already has an attempt today; inserts `started_at = now()`;
+   returns question text, unit, min/max. **Never returns the answer.**
+2. Lock it in → RPC `lock_attempt(attempt_id, guess)`: server sets `locked_at = now()`.
+   Accept if within 15 s **+ 2 s grace for network latency [GUESS]**; otherwise `timed_out`.
+   Returns answer, score, percentile, source.
+3. App goes to `background` mid-question → RPC `forfeit_attempt(attempt_id)`, then show the forfeit state.
+4. App killed, crashed or offline → any attempt with no `locked_at` after 17 s is treated as `timed_out` (or `forfeited`
+   if a forfeit was logged) whenever it is next read. No cron job needed for this.
+5. Android has no `inactive` state; only `background` forfeits.
+6. Answers, other players' guesses and friends' results are returned only after the caller has finished today's attempt.
+   Enforce in SQL (RLS + `security definer` RPCs), not just the UI.
+
+### Weekly pass details **[GUESS]**
+- Week = Monday–Sunday in the game-day timezone. Tracked by `users.weekly_pass_used_at`.
+- Usable on a `forfeited` or `timed_out` day, before that day ends.
+- The original attempt becomes `passed` and a new attempt starts on that day's **backup question**,
+  because the player has already seen the main one.
+
+---
+
+## 7. Streaks
+
+- A day counts if the user has an `answered` attempt for it (including a redo after a pass).
+- A `forfeited` or `timed_out` day with no pass, or a day not played, breaks the streak.
+- Streaks are derived from `attempts`, with `current_streak` / `longest_streak` cached on `users` after each finished attempt.
+- **[GUESS] Game day** = calendar date in `America/New_York`, so everyone gets the same question at the same time.
+
+---
+
+## 8. Data model (Supabase / Postgres)
+
+Justin's starting point, with the extra columns needed to build it marked **[GUESS]**.
+
+```sql
+users (                              -- app profile; id = auth.users.id
+  id uuid primary key references auth.users on delete cascade,
+  display_name text not null,
+  created_at timestamptz default now(),
+  timezone text,                     -- for reminder timing
+  weekly_pass_used_at timestamptz,
+  handle citext unique,              -- [GUESS] for invite links and search
+  email_hash text,                   -- [GUESS] for contacts matching
+  current_streak int default 0,      -- cached
+  longest_streak int default 0,      -- cached
+  notify_time time default '09:00'   -- [GUESS]
+)
+
+friendships (
+  user_id uuid references users on delete cascade,
+  friend_id uuid references users on delete cascade,
+  status text not null,              -- pending | accepted
+  created_at timestamptz default now(),
+  primary key (user_id, friend_id)
+)
+
+questions (
+  id uuid primary key default gen_random_uuid(),
+  number int unique,                 -- "Question #87"
+  publish_date date unique,
+  text text not null,
+  answer numeric not null,
+  unit text not null,
+  min numeric not null default 0,
+  max numeric not null default 100,
+  source_name text not null,
+  source_url text not null,
+  data_year text not null,           -- text, e.g. 'FY2023', '2024'
+  approved boolean not null default false,
+  reviewer_approvals jsonb default '[]',   -- [GUESS] who approved and when
+  topic text,                        -- [GUESS]
+  is_backup boolean default false,   -- [GUESS] backup question for that publish_date (pass redo)
+  published boolean default false    -- [GUESS] set by the scheduled job
+)
+
+attempts (
+  id uuid primary key default gen_random_uuid(),   -- [GUESS]
+  user_id uuid references users on delete cascade,
+  question_id uuid references questions,
+  started_at timestamptz not null default now(),
+  locked_at timestamptz,
+  guess numeric,
+  status text not null,              -- answered | forfeited | timed_out | passed  (+ in_progress [GUESS])
+  score int,
+  percentile numeric,
+  game_date date not null,           -- [GUESS]
+  screenshot_count int default 0,    -- [GUESS]
+  unique (user_id, question_id)
+)
+
+push_tokens (                        -- [GUESS]
+  user_id uuid references users on delete cascade,
+  expo_push_token text primary key
+)
+```
+
+Backup questions use the same `publish_date` with `is_backup = true`, so `publish_date` is unique only among non-backup rows
+(use a partial unique index).
+
+### Access rules (RLS)
+- `questions`: no direct client reads. Clients get question data only through RPCs.
+- `attempts`: clients read only their own rows; all writes through RPCs.
+- `users`: anyone can read `display_name`/`handle`; users edit only their own non-cached fields.
+- `friendships`: rows where you are `user_id` or `friend_id`, writes through RPCs.
+
+### RPCs (`security definer`, all check `auth.uid()`)
+`get_today()`, `start_attempt()`, `lock_attempt(attempt_id, guess)`, `forfeit_attempt(attempt_id)`, `log_screenshot(attempt_id)`,
+`use_pass()`, `get_reveal()`, `get_friends_today()`, `send_friend_request(handle)`, `respond_friend_request(user_id, accept)`,
+`match_contacts(email_hashes[])`, `remove_friend(user_id)`, `delete_my_account()`.
+
+### Scheduled job
+A daily Supabase cron job at the drop time publishes the day's question (`published = true`) and sends the Expo push
+("Today's Overshot is live." — never the question text).
+
+---
+
+## 9. Content
+
+- One question a day from a curated bank (`question-bank.md` has batch 1).
+- Each question stores text, numeric answer, unit, slider min/max, source name, source URL, data year, reviewer approvals.
+- Every question is approved by reviewers from across the political spectrum before it runs (`approved = true`).
+- Target about **90 questions (3 months)** before launch.
+- **[GUESS]** Load the bank from `content/questions.csv` with a local script using the service key; schedule at least 14 days ahead;
+  show a friendly "No question today" state if a date is missing; never run two questions on the same topic in a row.
+- Known fixes in batch 1: #8 (Muslim share) uses a 2017 estimate and needs a newer source;
+  use one source for the foreign-born share (Pew, 15.4%) instead of the mockup's 14%.
+- Keep wording neutral, with the same verb style for every topic. #13 is a "guess what the public thinks" question and could become its own category.
+
+---
+
+## 10. Visual design (from the mockups)
+
+- Dark, game-like look; deliberately avoids red/blue political colors.
+- Background `#0F1115`, surface `#1A1D24`, border `#2A2E37`, text `#F4F2EC`, muted text `#A3A7B0`.
+- Accent **amber `#FFC23D`** (your guess, primary buttons); **mint `#46D99A`** (real answer, close guesses).
+- Fonts: **Space Grotesk** (headings, big numbers), **Inter** (body).
+- Logo: a target with an amber line shooting past it.
+- Touch targets ≥ 44 px; text contrast ≥ 4.5:1.
+- Put these in one `src/theme.ts`; don't hard-code colors in screens.
+
+---
+
+## 11. Build plan
+
+Finish and test each stage on a real phone before starting the next. Commit at the end of each stage.
+
+**Stage 0: Setup [GUESS]**
+Create the Expo app (TypeScript, Expo Router), theme, fonts, lint, Jest. Justin creates the Supabase project.
+Done when: app runs in Expo Go on Justin's phone and `npm test` passes.
+
+**Stage 1: Single playable question offline**
+Home → I'm ready → timer + slider → reveal with scoring. Hard-coded sample question.
+Done when: a full round plays end to end; scoring unit tests pass.
+
+**Stage 2: Supabase auth + daily question from the database + server-side timing**
+Schema, RLS, sign-in, `start_attempt` / `lock_attempt`, server scoring, percentile, seed questions.
+Done when: two test accounts play the same question; a second play is refused; the answer never appears in a network response before locking.
+
+**Stage 3: Streaks, background-forfeit, weekly pass**
+Done when: backgrounding mid-question forfeits; Control Center and notification banners don't; killing the app counts as a miss;
+the pass works once a week.
+
+**Stage 4: Friends + answer-to-unlock feed**
+Invite link, contacts (with permission prompt), requests, friends list, rank among friends.
+Done when: a friend's results show 🔒 until you answer, and the locked data isn't in the response at all.
+
+**Stage 5: Share card image generation**
+Done when: the card shares correctly to Messages and Instagram and shows ❌ on a forfeited day.
+
+**Stage 6: Push notification for the daily drop, then a TestFlight beta**
+30–50 people across the political spectrum. Track day-1/day-7 retention, shares, forfeit rate and perceived fairness.
+
+### Steps only Justin can do
+Create Supabase, Expo and Apple Developer accounts; enter payment details; approve permissions; write/approve the privacy policy
+and terms; approve questions; submit to the App Store.
+
+---
+
+## 12. Legal reminders
+- Privacy policy and terms required for the App Store; 13+ rating; minimal data collection.
+- Contacts access: ask permission with a clear explanation, match on hashed emails, don't store the contact list. **[GUESS]**
+- Trademark search for "Overshot" is in progress (an old Uvex eyewear registration is cancelled; still check live marks in classes 9, 41 and 42).
+
+---
+
+## 13. Working rules for Claude Code
+- One stage at a time; wait for Justin to confirm a stage works on his phone before starting the next.
+- Explain any new account, key or paid service before it is needed.
+- Never send the answer, or other players' data, to a client that hasn't finished today's attempt.
+- Keep pure logic (scoring, streaks, dates) in `src/lib/` with tests.
+- When something here is ambiguous, pick the **[GUESS]** default or the simplest option, and note it in the commit message.
+- Check user-facing copy against the word rules in section 1 before shipping it.
+
+## 14. Open questions for Justin
+1. Game day: midnight Eastern for everyone (current guess) or each player's local midnight?
+2. Pass redo: use a backup question (current guess), since the player already saw the main one?
+3. Contacts matching: email only, or also collect phone numbers?

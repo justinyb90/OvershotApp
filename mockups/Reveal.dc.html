@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overshot reveal and friends</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFC23D}a:hover{color:#FFD675}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0F1115; color: #F4F2EC; font-family: Inter, sans-serif; padding: 48px 28px 32px; display: flex; flex-direction: column; gap: 20px">
+<span style="font-size: 13px; font-weight: 600; color: #A3A7B0; letter-spacing: 1px; text-transform: uppercase">Question #87 · Answer</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.1; letter-spacing: -0.5px">You overshot by <span style="color: #FFC23D">11 points.</span></h1>
+<div style="background: #1A1D24; border: 1px solid #2A2E37; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="position: relative; height: 10px; background: #2A2E37; border-radius: 5px">
+<div style="position: absolute; left: 0; top: 0; width: 14%; height: 10px; background: #46D99A; border-radius: 5px"></div>
+<div style="position: absolute; left: 25%; top: -5px; width: 4px; height: 20px; background: #FFC23D; border-radius: 2px"></div>
+</div>
+<div style="display: flex; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #A3A7B0">Actual</span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px; color: #46D99A">14%</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; text-align: right"><span style="font-size: 13px; color: #A3A7B0">Your gut</span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px; color: #FFC23D">25%</span></div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<div style="background: #1A1D24; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #A3A7B0">Today</span><span style="font-weight: 700; font-size: 18px">Top 22%</span></div>
+<div style="background: #1A1D24; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #A3A7B0">Speed</span><span style="font-weight: 700; font-size: 18px">6.2s</span></div>
+<div style="background: #1A1D24; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #A3A7B0">Streak</span><span style="font-weight: 700; font-size: 18px">13 days</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 15px; font-weight: 600; padding-bottom: 6px">Friends today</span>
+<sc-for list="{{friends}}" as="f" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #2A2E37">
+<span style="width: 32px; height: 32px; border-radius: 50%; background: #3A3F4A; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">{{f.initials}}</span>
+<span style="font-size: 15px; flex-grow: 1">{{f.name}}</span>
+<span style="font-size: 14px; color: #A3A7B0">{{f.guess}}</span>
+<span style="font-size: 14px; font-weight: 600; width: 64px; text-align: right; color: {{f.color}}">{{f.off}}</span>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #A3A7B0">Source: U.S. Census Bureau, American Community Survey</span>
+<a href="Share.dc.html" style="margin-top: auto; display: block; text-align: center; text-decoration: none; background: #FFC23D; color: #0F1115; font-weight: 700; font-size: 18px; padding: 16px; border-radius: 14px">Share my result</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      friends: [
+        { initials: 'MK', name: 'Maya', guess: '15%', off: 'off by 1', color: '#46D99A' },
+        { initials: 'DV', name: 'Dev', guess: '12%', off: 'off by 2', color: '#46D99A' },
+        { initials: 'YO', name: 'You', guess: '25%', off: 'off by 11', color: '#FFC23D' },
+        { initials: 'CR', name: 'Chris', guess: '30%', off: 'off by 16', color: '#FFC23D' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overshot timed question</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFC23D}a:hover{color:#FFD675}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0F1115; color: #F4F2EC; font-family: Inter, sans-serif; padding: 56px 28px 36px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 13px; font-weight: 600; color: #A3A7B0; letter-spacing: 1px; text-transform: uppercase">Question #87</span>
+<div style="display: flex; align-items: center; gap: 8px">
+<svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="12 seconds left"><circle cx="22" cy="22" r="19" fill="none" stroke="#2A2E37" stroke-width="4"></circle><circle cx="22" cy="22" r="19" fill="none" stroke="#FFC23D" stroke-width="4" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="23.9" transform="rotate(-90 22 22)"></circle><text x="22" y="27" text-anchor="middle" fill="#F4F2EC" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="15">12</text></svg>
+</div>
+</div>
+<div style="height: 6px; background: #1A1D24; border-radius: 3px; overflow: hidden"><div style="width: 80%; height: 6px; background: #FFC23D"></div></div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.15; letter-spacing: -0.5px">What share of people living in the U.S. were born in another country?</h1>
+<div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 20px">
+<div style="text-align: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 88px; line-height: 1; color: #FFC23D">{{guess}}%</div>
+<label for="guess" style="font-size: 14px; color: #A3A7B0; text-align: center">Drag to your gut answer</label>
+<input id="guess" type="range" min="0" max="100" value="{{guess}}" onChange="{{setGuess}}" style="width: 100%; height: 44px; accent-color: #FFC23D">
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #A3A7B0"><span>0%</span><span>50%</span><span>100%</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<a href="Reveal.dc.html" style="display: block; text-align: center; text-decoration: none; background: #FFC23D; color: #0F1115; font-weight: 700; font-size: 18px; padding: 18px; border-radius: 14px">Lock it in</a>
+<p style="margin: 0; text-align: center; font-size: 13px; color: #A3A7B0">Leaving the app now forfeits today.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { guess: 25 }; }
+  renderVals() {
+    return {
+      guess: this.state.guess,
+      setGuess: (e) => this.setState({ guess: Number(e.target.value) })
+    };
+  }
+}
+</script>
+</body>
+</html>
