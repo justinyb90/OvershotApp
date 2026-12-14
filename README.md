@@ -7,7 +7,7 @@ visual references are in [`mockups/`](mockups/) and the first questions in [`que
 
 ## Status
 
-- **Stage 0 (setup):** Expo app, theme (`src/theme.ts`), Space Grotesk + Inter fonts, ESLint, Jest.
+- **Stage 0 (setup):** Expo app, theme (`src/theme.ts`), Fredoka + Nunito fonts, ESLint, Jest.
 - **Stage 1 (offline round):** Home → I'm ready → 15 s timer + slider → Lock it in → reveal with score. One hard-coded question.
 
 ## Try it on your phone (Expo Go)

@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Platform, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
-import { colors, minTouch } from '@/theme';
+import { colors, minTouch, shadow } from '@/theme';
 
 type Props = {
   /** null until the player touches it: the thumb sits ghosted at the center to avoid anchoring. */
@@ -13,7 +13,7 @@ type Props = {
   accessibilityLabel: string;
 };
 
-const THUMB = 30;
+const THUMB = 34;
 
 export function GuessSlider({ value, min, max, onChange, accessibilityLabel }: Props) {
   const track = useRef<ComponentRef<typeof View>>(null);
@@ -78,16 +78,16 @@ export function GuessSlider({ value, min, max, onChange, accessibilityLabel }: P
 }
 
 const styles = StyleSheet.create({
-  hit: { height: minTouch + 12, justifyContent: 'center' },
-  track: { height: 8, borderRadius: 4, backgroundColor: colors.surface, overflow: 'hidden' },
-  fill: { height: 8, backgroundColor: colors.amber },
+  hit: { height: minTouch + 16, justifyContent: 'center' },
+  track: { height: 14, borderRadius: 7, backgroundColor: colors.track, overflow: 'hidden' },
+  fill: { height: 14, backgroundColor: colors.primary },
   thumb: {
     position: 'absolute',
     width: THUMB,
     height: THUMB,
     borderRadius: THUMB / 2,
-    top: (minTouch + 12 - THUMB) / 2,
+    top: (minTouch + 16 - THUMB) / 2,
   },
-  thumbOn: { backgroundColor: colors.amber, borderWidth: 3, borderColor: colors.background },
-  thumbGhost: { backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.muted, opacity: 0.6 },
+  thumbOn: { backgroundColor: colors.surface, borderWidth: 5, borderColor: colors.primary, ...shadow },
+  thumbGhost: { backgroundColor: colors.surface, borderWidth: 3, borderColor: colors.muted, borderStyle: 'dashed' },
 });

@@ -9,7 +9,7 @@ import { Screen } from '@/components/screen';
 import { TimerRing } from '@/components/timer-ring';
 import { ANSWER_WINDOW_SECONDS } from '@/lib/scoring';
 import { useRound } from '@/state/round';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, radius, shadow } from '@/theme';
 
 export default function QuestionScreen() {
   const round = useRound();
@@ -47,16 +47,16 @@ export default function QuestionScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <Text style={styles.eyebrow}>Question #{question.number}</Text>
+        <View style={styles.pill}>
+          <Text style={styles.pillText}>Question #{question.number}</Text>
+        </View>
         <TimerRing secondsLeft={Math.ceil(remaining)} fraction={fraction} />
       </View>
-      <View style={styles.bar}>
-        <View style={[styles.barFill, { width: `${fraction * 100}%` }]} />
+      <View style={styles.card}>
+        <Text style={styles.question} accessibilityRole="header">
+          {question.text}
+        </Text>
       </View>
-
-      <Text style={styles.question} accessibilityRole="header">
-        {question.text}
-      </Text>
 
       <View style={styles.answer}>
         <Text style={[styles.big, guess === null && styles.bigGhost]} accessibilityLiveRegion="polite">
@@ -88,17 +88,16 @@ export default function QuestionScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  eyebrow: { fontFamily: fonts.bodySemiBold, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.muted },
-  bar: { height: 6, backgroundColor: colors.surface, borderRadius: 3, overflow: 'hidden', marginTop: -12 },
-  barFill: { height: 6, backgroundColor: colors.amber },
-  question: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 37, letterSpacing: -0.5, color: colors.text },
-  answer: { flexGrow: 1, justifyContent: 'center', gap: 16 },
-  big: { fontFamily: fonts.heading, fontSize: 88, lineHeight: 92, color: colors.amber, textAlign: 'center' },
+  pill: { backgroundColor: colors.primarySoft, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
+  pillText: { fontFamily: fonts.bodyHeavy, fontSize: 14, color: colors.primaryDeep },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 22, ...shadow },
+  question: { fontFamily: fonts.display, fontSize: 28, lineHeight: 35, color: colors.text },
+  answer: { flexGrow: 1, justifyContent: 'center', gap: 14 },
+  big: { fontFamily: fonts.displayBold, fontSize: 84, lineHeight: 92, color: colors.primary, textAlign: 'center' },
   bigGhost: { color: colors.disabled },
-  hint: { fontFamily: fonts.body, fontSize: 14, color: colors.muted, textAlign: 'center' },
-  scale: { flexDirection: 'row', justifyContent: 'space-between', marginTop: -8 },
-  scaleText: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
+  hint: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.muted, textAlign: 'center' },
+  scale: { flexDirection: 'row', justifyContent: 'space-between', marginTop: -6 },
+  scaleText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.muted },
   cta: { gap: 12 },
-  rule: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: 'center' },
+  rule: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.muted, textAlign: 'center' },
 });
-

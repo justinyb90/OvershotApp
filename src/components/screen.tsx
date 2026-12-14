@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, space } from '@/theme';
 
-/** Full-height dark screen with the mockups' padding, capped at phone width on web. */
+/** Full-height cream screen, capped at phone width on web. */
 export function Screen({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   return (
     <SafeAreaView style={styles.safe}>
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 480,
     paddingHorizontal: space.screenX,
-    paddingTop: space.xl,
+    paddingTop: space.lg,
     paddingBottom: space.xl,
     gap: space.xl,
   },
