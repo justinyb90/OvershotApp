@@ -86,6 +86,7 @@ log the data now so it can be added).
    Rendered as an image for Messages, Instagram and so on. Forfeited day shows ❌. **[GUESS]** Never show the real number (spoiler).
 6. **[GUESS] Onboarding:** 3 short cards (how it works, scoring, stay-in-the-app rule), skippable.
 7. **[GUESS] Sign in:** email 6-digit code (Supabase OTP), then display name. Confirm 13+. No social login in v1.
+   While testing (until custom SMTP is set up) the app uses email + password with "Confirm email" off; `EXPO_PUBLIC_SIGN_IN_METHOD=code` switches to codes.
 8. **[GUESS] Settings:** reminder time, sign out, delete account (Apple requires in-app account deletion), privacy policy and terms links.
 
 ---

@@ -12,8 +12,116 @@ import { colors, fonts } from '@/theme';
 
 const looksLikeEmail = (s: string) => /^\S+@\S+\.\S+$/.test(s.trim());
 
-/** Email sign-in with a 6-digit code (Supabase email OTP). No passwords. */
+/**
+ * How players sign in. 'password' works with Supabase's built-in email settings (no emails sent, "Confirm email" off),
+ * which is what we use while testing. 'code' (6-digit email code, the plan for launch, CLAUDE.md section 4) needs
+ * custom SMTP so the email template can include the code. Set EXPO_PUBLIC_SIGN_IN_METHOD=code in .env to switch.
+ */
+const METHOD = process.env.EXPO_PUBLIC_SIGN_IN_METHOD === 'code' ? 'code' : 'password';
+
 export default function SignIn() {
+  return METHOD === 'code' ? <CodeSignIn /> : <PasswordSignIn />;
+}
+
+/** Email + password. Testing only, until custom SMTP is set up for email codes. */
+function PasswordSignIn() {
+  const [mode, setMode] = useState<'sign-in' | 'create'>('sign-in');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const creating = mode === 'create';
+  const canSubmit = looksLikeEmail(email) && password.length >= 6 && !busy;
+
+  const submit = async () => {
+    if (!canSubmit) return;
+    setBusy(true);
+    setError(null);
+    const creds = { email: email.trim(), password };
+    const { data, error: e } = creating
+      ? await supabase.auth.signUp(creds)
+      : await supabase.auth.signInWithPassword(creds);
+    setBusy(false);
+    // On success the auth listener moves on to the next screen by itself.
+    if (e) {
+      const msg = e.message.toLowerCase();
+      setError(
+        msg.includes('invalid login')
+          ? 'That email and password don’t match. New here? Create an account below.'
+          : msg.includes('already registered')
+            ? 'That email already has an account. Sign in instead.'
+            : msg.includes('not confirmed')
+              ? 'This email still needs confirming. Turn off "Confirm email" in Supabase (see the README), then create the account again.'
+              : `Couldn’t ${creating ? 'create the account' : 'sign in'}: ${e.message}`,
+      );
+    } else if (creating && !data.session) {
+      setError('Account created, but Supabase wants the email confirmed first. Turn off "Confirm email" in Supabase (see the README).');
+    }
+  };
+
+  return (
+    <Screen>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>
+        <View style={styles.header}>
+          <Logo />
+        </View>
+
+        <View style={styles.hero}>
+          <Text style={styles.tagline} accessibilityRole="header">
+            {TAGLINE.setup}
+            {'\n'}
+            <Text style={{ color: colors.primary }}>{TAGLINE.punch}</Text>
+          </Text>
+          <Text style={styles.sub}>{creating ? 'Create your account.' : 'Sign in to play today’s question.'}</Text>
+        </View>
+
+        <View style={styles.form}>
+          <TextField
+            label="Email"
+            value={email}
+            onChangeText={setEmail}
+            placeholder="you@example.com"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            keyboardType="email-address"
+            textContentType="emailAddress"
+          />
+          <TextField
+            label={creating ? 'Password (6+ characters)' : 'Password'}
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoCapitalize="none"
+            autoComplete={creating ? 'new-password' : 'current-password'}
+            textContentType={creating ? 'newPassword' : 'password'}
+            returnKeyType="go"
+            onSubmitEditing={submit}
+          />
+          <Button
+            label={busy ? 'One moment…' : creating ? 'Create account' : 'Sign in'}
+            onPress={submit}
+            disabled={!canSubmit}
+          />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setMode(creating ? 'sign-in' : 'create');
+              setError(null);
+            }}
+            style={styles.link}>
+            <Text style={styles.linkText}>{creating ? 'Have an account? Sign in' : 'New here? Create an account'}</Text>
+          </Pressable>
+          {error && <Message tone="warn">{error}</Message>}
+        </View>
+      </KeyboardAvoidingView>
+    </Screen>
+  );
+}
+
+/** Email sign-in with a 6-digit code (Supabase email OTP). No passwords. Needs custom SMTP. */
+function CodeSignIn() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
