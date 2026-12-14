@@ -9,10 +9,10 @@ import { ANSWER_WINDOW_SECONDS } from '@/lib/scoring';
 import { useRound } from '@/state/round';
 import { colors, fonts, radius, shadow } from '@/theme';
 
-const STEPS = [
-  { emoji: '👀', title: 'Read', body: 'One question a day' },
-  { emoji: '👆', title: 'Slide', body: `${ANSWER_WINDOW_SECONDS} seconds to answer` },
-  { emoji: '🎯', title: 'See', body: 'How close you got' },
+const FACTS = [
+  { value: '1', label: 'question a day' },
+  { value: `${ANSWER_WINDOW_SECONDS}s`, label: 'to answer' },
+  { value: '1', label: 'try' },
 ];
 
 export default function Home() {
@@ -32,19 +32,17 @@ export default function Home() {
       <View style={styles.hero}>
         <Text style={styles.tagline} accessibilityRole="header">
           {TAGLINE.setup}
+          {'\n'}
+          <Text style={{ color: colors.primary }}>{TAGLINE.punch}</Text>
         </Text>
-        <View style={styles.highlight}>
-          <Text style={styles.tagline}>{TAGLINE.punch}</Text>
-        </View>
         <Text style={styles.sub}>A quick daily guess about the world around you. See how close you get.</Text>
       </View>
 
-      <View style={styles.steps}>
-        {STEPS.map((s) => (
-          <View key={s.title} style={styles.step}>
-            <Text style={styles.stepEmoji}>{s.emoji}</Text>
-            <Text style={styles.stepTitle}>{s.title}</Text>
-            <Text style={styles.stepBody}>{s.body}</Text>
+      <View style={styles.card}>
+        {FACTS.map((f, i) => (
+          <View key={f.label} style={[styles.fact, i > 0 && styles.factDivider]}>
+            <Text style={styles.factValue}>{f.value}</Text>
+            <Text style={styles.factLabel}>{f.label}</Text>
           </View>
         ))}
       </View>
@@ -59,30 +57,22 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 },
-  hero: { flexGrow: 1, justifyContent: 'center', alignItems: 'flex-start', gap: 6 },
-  tagline: { fontFamily: fonts.displayBold, fontSize: 48, lineHeight: 56, color: colors.text },
-  highlight: {
-    backgroundColor: colors.sun,
-    borderRadius: radius.md,
-    paddingHorizontal: 14,
-    transform: [{ rotate: '-2deg' }],
-    marginTop: 4,
-  },
-  sub: { fontFamily: fonts.body, fontSize: 18, lineHeight: 26, color: colors.muted, marginTop: 14 },
-  steps: { flexDirection: 'row', gap: 10 },
-  step: {
-    flex: 1,
+  hero: { flexGrow: 1, justifyContent: 'center', gap: 16 },
+  tagline: { fontFamily: fonts.displayBold, fontSize: 46, lineHeight: 52, letterSpacing: -1.2, color: colors.text },
+  sub: { fontFamily: fonts.body, fontSize: 17, lineHeight: 25, color: colors.muted },
+  card: {
+    flexDirection: 'row',
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    paddingVertical: 14,
-    paddingHorizontal: 10,
-    alignItems: 'center',
-    gap: 2,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingVertical: 16,
     ...shadow,
   },
-  stepEmoji: { fontSize: 26, marginBottom: 4 },
-  stepTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.text },
-  stepBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.muted, textAlign: 'center' },
+  fact: { flex: 1, alignItems: 'center', gap: 2 },
+  factDivider: { borderLeftWidth: 1, borderLeftColor: colors.border },
+  factValue: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.text },
+  factLabel: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
   cta: { gap: 12 },
-  rule: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.muted, textAlign: 'center' },
+  rule: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: 'center' },
 });

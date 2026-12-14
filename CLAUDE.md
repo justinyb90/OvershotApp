@@ -61,7 +61,7 @@ log the data now so it can be added).
 - **Server-side timing:** store `started_at` and `locked_at` on the server so the timer can't be faked on the client.
 - **Libraries (expected):** `@supabase/supabase-js`, `react-native-gesture-handler` + `react-native-reanimated` (slider),
   `react-native-svg` (timer ring), `expo-screen-capture` (screenshot listener), `expo-notifications`, `expo-contacts`,
-  `react-native-view-shot` + `expo-sharing` (share card), `expo-haptics`, `expo-font` (Fredoka, Nunito).
+  `react-native-view-shot` + `expo-sharing` (share card), `expo-haptics`, `expo-font` (Plus Jakarta Sans).
   Check each library's current docs before installing.
 - **Tests:** Jest for pure logic (scoring, streaks, dates). SQL tests for RPCs where practical.
 - **Secrets:** only the Supabase anon key goes in the app (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` in a git-ignored `.env`).
@@ -256,18 +256,18 @@ A daily Supabase cron job at the drop time publishes the day's question (`publis
 
 ## 10. Visual design
 
-Justin, Dec 14: the dark mockup look felt too techy and hardcore. The app should feel **open, accessible, inviting and a little
-addictive**: light, warm, rounded and playful. The mockups are still the reference for **layout and copy**, but not for colors or fonts.
+Justin, Dec 14: the original dark look felt too techy and hardcore, and a cartoonish playful version went too far the other way.
+Target: **a polished, approachable consumer app**: light, calm and clean, grown-up but inviting.
+The mockups are still the reference for **layout and copy**, but not for colors or fonts.
 
-- Light and warm, never a dark "terminal" look; deliberately avoids red/blue political colors.
-- Background cream `#FFF7EC`, cards white `#FFFFFF` with soft shadows, border `#F0E4D3`, text `#2A2320`, muted text `#6E645C`.
-- **Grape `#6A4CE0`** (primary buttons, your guess, timer) with white text; **green `#0F7A4A`** (the real number; bar `#2BB673`);
-  **sunshine `#FFC93C`** for highlights and celebration (behind dark text only). Soft tints of each for chips and pills.
-- Fonts: **Fredoka** (round display face for headings and big numbers), **Nunito** (rounded body text).
-- Shapes: big rounded corners (16–24), chunky "squishy" buttons that press down into a darker lip, pill labels.
-- Playful touches: emoji, a highlighter swash on "Prove it.", an encouraging reaction on the reveal
-  ("Bullseye!", "So close!", "Not bad!", "Surprised?"), never shaming copy.
-- Logo: a target with a sunshine center and a grape line shooting past it.
+- Light and calm: warm off-white `#F7F5F2` background, white cards with a thin border `#E7E3DD` and a very soft shadow,
+  text `#1D1B20`, muted text `#625D66`. Deliberately avoids red/blue political colors.
+- One confident accent: **violet `#5B47D6`** (primary buttons, your guess, timer, "Prove it.") with white text;
+  **green `#0F7A4A`** for the real number (bar `#2BA86A`). Light tints of each for chips and pills.
+- Font: **Plus Jakarta Sans** throughout (ExtraBold for headings and big numbers, Medium/SemiBold for body).
+- Shapes: rounded corners (14–20), flat buttons, small pill labels. No emoji decorations, swashes or 3D buttons.
+- Reveal shows a short, encouraging reaction pill ("Bullseye", "So close", "Not bad", "Surprised?"), never shaming copy.
+- Logo: a target with a violet line shooting past it.
 - Touch targets ≥ 44 px; text contrast ≥ 4.5:1 (checked for every text/background pair in `src/theme.ts`).
 - Put these in one `src/theme.ts`; don't hard-code colors in screens.
 

@@ -16,21 +16,21 @@ export function TimerRing({ secondsLeft, fraction }: { secondsLeft: number; frac
       accessibilityRole="timer"
       accessibilityLabel={`${secondsLeft} seconds left`}>
       <Svg width={SIZE} height={SIZE} viewBox="0 0 44 44" style={{ position: 'absolute' }}>
-        <Circle cx={22} cy={22} r={R} fill="none" stroke={colors.primarySoft} strokeWidth={5} />
+        <Circle cx={22} cy={22} r={R} fill="none" stroke={colors.track} strokeWidth={4} />
         <Circle
           cx={22}
           cy={22}
           r={R}
           fill="none"
           stroke={colors.primary}
-          strokeWidth={5}
+          strokeWidth={4}
           strokeLinecap="round"
           strokeDasharray={`${C}`}
           strokeDashoffset={C * (1 - fraction)}
           transform="rotate(-90 22 22)"
         />
       </Svg>
-      <Text style={{ fontFamily: fonts.displayBold, fontSize: 16, color: colors.primary }}>{secondsLeft}</Text>
+      <Text style={{ fontFamily: fonts.displayBold, fontSize: 15, color: colors.text }}>{secondsLeft}</Text>
     </View>
   );
 }
