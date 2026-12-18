@@ -1,14 +1,16 @@
 [
-  { "guess": 25, "actual": 20, "seconds": 3, "min": 0, "max": 100, "accuracy": 90, "bonus": 14, "score": 104 },
-  { "guess": 20, "actual": 50, "seconds": 3, "min": 0, "max": 100, "accuracy": 40, "bonus": 6, "score": 46 },
+  { "guess": 25, "actual": 20, "seconds": 3, "min": 0, "max": 100, "accuracy": 69.444444, "bonus": 11, "score": 80 },
+  { "guess": 30, "actual": 20, "seconds": 3, "min": 0, "max": 100, "accuracy": 44.444444, "bonus": 7, "score": 51 },
+  { "guess": 1, "actual": 25, "seconds": 5, "min": 0, "max": 100, "accuracy": 4, "bonus": 1, "score": 5 },
+  { "guess": 20, "actual": 50, "seconds": 3, "min": 0, "max": 100, "accuracy": 0, "bonus": 0, "score": 0 },
   { "guess": 80, "actual": 15, "seconds": 0, "min": 0, "max": 100, "accuracy": 0, "bonus": 0, "score": 0 },
   { "guess": 42, "actual": 42, "seconds": 0, "min": 0, "max": 100, "accuracy": 100, "bonus": 20, "score": 120 },
   { "guess": 42, "actual": 42, "seconds": 15, "min": 0, "max": 100, "accuracy": 100, "bonus": 0, "score": 100 },
   { "guess": 42, "actual": 42, "seconds": 16.5, "min": 0, "max": 100, "accuracy": 100, "bonus": 0, "score": 100 },
-  { "guess": 25, "actual": 15.4, "seconds": 6.2, "min": 0, "max": 100, "accuracy": 80.8, "bonus": 9, "score": 90 },
-  { "guess": 25, "actual": 15.4, "seconds": 0, "min": 0, "max": 100, "accuracy": 80.8, "bonus": 16, "score": 97 },
-  { "guess": 1, "actual": 0.9, "seconds": 4.4, "min": 0, "max": 100, "accuracy": 99.8, "bonus": 14, "score": 114 },
-  { "guess": 550, "actual": 500, "seconds": 3, "min": 0, "max": 1000, "accuracy": 90, "bonus": 14, "score": 104 },
+  { "guess": 25, "actual": 15.4, "seconds": 6.2, "min": 0, "max": 100, "accuracy": 46.24, "bonus": 5, "score": 51 },
+  { "guess": 25, "actual": 15.4, "seconds": 0, "min": 0, "max": 100, "accuracy": 46.24, "bonus": 9, "score": 55 },
+  { "guess": 1, "actual": 0.9, "seconds": 4.4, "min": 0, "max": 100, "accuracy": 99.334444, "bonus": 14, "score": 113 },
+  { "guess": 550, "actual": 500, "seconds": 3, "min": 0, "max": 1000, "accuracy": 69.444444, "bonus": 11, "score": 80 },
   { "guess": 0, "actual": 62, "seconds": 7.5, "min": 0, "max": 100, "accuracy": 0, "bonus": 0, "score": 0 },
-  { "guess": 50, "actual": 38.4, "seconds": 11.25, "min": 0, "max": 100, "accuracy": 76.8, "bonus": 4, "score": 81 }
+  { "guess": 50, "actual": 38.4, "seconds": 11.25, "min": 0, "max": 100, "accuracy": 37.617778, "bonus": 2, "score": 40 }
 ]
