@@ -94,6 +94,8 @@ export default function Reveal() {
         </View>
       </View>
 
+      {question.hook ? <Text style={styles.hook}>{question.hook}</Text> : null}
+
       <View style={styles.stats}>
         <Stat label="Score" value={`${reveal.score}`} />
         <Stat label="Speed" value={answered && reveal.seconds !== null ? formatSeconds(reveal.seconds) : '–'} />
@@ -157,6 +159,7 @@ const styles = StyleSheet.create({
   stat: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: 12, alignItems: 'center' },
   statValue: { fontFamily: fonts.displayBold, fontSize: 22, letterSpacing: -0.4, color: colors.text },
   statLabel: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: 'center' },
+  hook: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 21, color: colors.text },
   source: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.muted },
   sourceLink: { fontFamily: fonts.bodyBold, color: colors.primary, textDecorationLine: 'underline' },
   note: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: 'center' },
