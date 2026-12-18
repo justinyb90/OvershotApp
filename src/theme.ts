@@ -1,31 +1,31 @@
 // Overshot design tokens (CLAUDE.md section 10). Screens import from here; no hard-coded colors.
-// The original dark amber/mint look, softened: rounder cards, friendlier type, more breathing room.
-// Deliberately no red/blue/purple political colors. Text pairs are checked for WCAG AA (4.5:1).
+// Navy and amber (Justin, Dec 18): the original amber accent on a deep navy base, with white for the real number.
+// Navy is the only blue and there is no red, so no color pairing reads as a party. Text pairs are checked for WCAG AA (4.5:1).
 
 export const colors = {
-  background: '#111318',
+  background: '#0B1730',
   /** Cards. */
-  surface: '#1B1E25',
-  border: '#2A2E37',
+  surface: '#14223F',
+  border: '#24365E',
   /** Slider track, empty bars. */
-  track: '#2A2E37',
+  track: '#24365E',
   text: '#F4F2EC',
-  muted: '#A3A7B0',
+  muted: '#A9B4CC',
 
   /** Amber: primary buttons, your guess, the timer. */
   primary: '#FFC23D',
   /** Lighter amber for text on the amber tint. */
   primaryDeep: '#FFD26B',
   primarySoft: '#3A3120',
-  onPrimary: '#14151A',
+  onPrimary: '#0B1730',
 
-  /** Mint: the real number, close answers. */
-  answer: '#46D99A',
-  answerBar: '#46D99A',
-  answerSoft: '#173A2B',
+  /** White: the real number, close answers. */
+  answer: '#FFFFFF',
+  answerBar: '#FFFFFF',
+  answerSoft: '#1F3566',
 
-  disabled: '#2F333C',
-  onDisabled: '#9A9FA8',
+  disabled: '#22335A',
+  onDisabled: '#A9B4CC',
 } as const;
 
 /** Plus Jakarta Sans throughout: friendlier than a techy grotesk, still crisp. */

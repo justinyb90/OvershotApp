@@ -36,7 +36,7 @@ It should feel like Wordle or BeReal, not a civics lesson.
    **Never use "gut"** anywhere in branding, UI copy or docs (Justin, Dec 14). Say "your guess" / "your answer".
 2. **Never label users by political bias.** Score and compare on accuracy only. No political-lean labels anywhere.
 3. **Never ask for political affiliation** (sensitive data under California privacy law).
-4. **No red/blue political colors.** See section 10 for the palette.
+4. **No red/blue political colors.** A dark navy base is fine (Justin, Dec 18); never red, and never color-code sides. See section 10.
 5. **One honest attempt per day.** Only the first locked answer counts. No retries.
 6. **Every question shows its source** (name, year, link) on the reveal.
 7. 13+ age rating. Minimal data collection.
@@ -338,13 +338,14 @@ A daily Supabase cron job at the drop time publishes the day's question (`publis
 
 ## 10. Visual design
 
-Justin, Dec 14: after trying a light playful look (too childish) and a light off-white one with a purple accent, he prefers the
-**original dark amber/mint look**, kept close to the mockups but a little softer and less "techy". No purple.
+Justin, Dec 14: after trying a light playful look (too childish) and a light off-white one with a purple accent, he preferred the
+original dark amber/mint look. Justin, Dec 18: asked for a navy/red/white flag look, then chose **navy and amber** as the more
+neutral version (red on navy read too much like party colors). No purple, no red.
 
-- Dark: background `#111318`, cards `#1B1E25` with a `#2A2E37` border, text `#F4F2EC`, muted text `#A3A7B0`.
-  Deliberately avoids red/blue/purple political colors.
-- Accent **amber `#FFC23D`** (primary buttons with dark text, your guess, timer, "Prove it.");
-  **mint `#46D99A`** for the real number. Dark tints of each (`#3A3120`, `#173A2B`) for chips and pills.
+- Dark navy: background `#0B1730`, cards `#14223F` with a `#24365E` border, text `#F4F2EC`, muted text `#A9B4CC`.
+  Navy is the only blue and there is no red, so no color pairing reads as a party.
+- Accent **amber `#FFC23D`** (primary buttons with navy text, your guess, timer, "Prove it.");
+  **white `#FFFFFF`** for the real number. Tints for chips and pills: amber `#3A3120`, navy `#1F3566`.
 - Font: **Plus Jakarta Sans** throughout (ExtraBold headings and big numbers, Medium/SemiBold body): friendlier than Space Grotesk.
 - Shapes: rounded corners (14–20), flat buttons, small pill labels, generous spacing. No emoji decorations.
 - Reveal shows a short, encouraging reaction pill ("Bullseye", "So close", "Not bad", "Surprised?"), never shaming copy.
