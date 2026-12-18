@@ -75,6 +75,10 @@ do $$ declare r json := public.lock_attempt(((select j from s_a)->>'attempt_id')
 end $$;
 select pg_temp.expect_error('select public.start_attempt()', 'already_played');
 do $$ begin assert (public.get_reveal()->>'score')::int = 97; end $$;
+-- The reveal carries the optional hook (batch 1 questions have none).
+do $$ declare q json := public.get_reveal()->'question'; begin
+  assert (q::jsonb) ? 'hook' and q->>'hook' is null, q::text;
+end $$;
 -- Can see own attempt rows only.
 do $$ begin assert (select count(*) from public.attempts) = 1; end $$;
 
@@ -110,6 +114,18 @@ update public.attempts set status = 'in_progress', locked_at = null, score = nul
  where user_id = '00000000-0000-0000-0000-00000000000c';
 set role authenticated;
 do $$ begin assert public.get_today()->>'attempt_status' = 'timed_out'; end $$;
+
+-- Seed: batch 2 follows batch 1 one day at a time, every batch 2 question has a hook,
+-- and running the seed again adds nothing.
+reset role;
+do $$ declare n int; d int; h int; begin
+  select count(*), count(distinct publish_date), max(publish_date) - min(publish_date) + 1
+    into n, d, h from public.questions where not is_backup;
+  assert n = 29 and d = 29 and h = 29, format('%s questions, %s dates, %s-day span', n, d, h);
+  assert (select count(*) from public.questions where number > 13 and hook is not null) = 16;
+end $$;
+\i supabase/seed.sql
+do $$ begin assert (select count(*) from public.questions) = 29; end $$;
 
 -- Anonymous callers can't call anything.
 reset role;

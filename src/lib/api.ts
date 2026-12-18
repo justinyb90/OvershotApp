@@ -49,6 +49,8 @@ export type Reveal = {
     source_name: string;
     source_url: string;
     data_year: string;
+    /** Optional one-liner shown under the answer, like "In an Ipsos study, Americans guessed 22%." */
+    hook: string | null;
   };
 };
 
