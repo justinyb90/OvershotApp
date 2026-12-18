@@ -280,7 +280,7 @@ push_tokens (                        -- [GUESS]
 
 Backup questions use the same `publish_date` with `is_backup = true`, so `publish_date` is unique only among non-backup rows
 (use a partial unique index).
-Follow-ups  have `parent_id` set, `publish_date` null and the parent's `topic`; they publish with their parent.
+Follow-ups have `parent_id` set, `publish_date` null and the parent's `topic`; they publish with their parent.
 Unique `(parent_id, position)`. Follow-up attempts use the same `game_date` as the main attempt and status values
 `in_progress | answered | forfeited | timed_out` (never `passed`). Percentile and `rank_of` count main attempts only.
 
