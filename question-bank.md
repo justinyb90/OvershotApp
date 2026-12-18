@@ -63,3 +63,84 @@ U.S. only for now. Each question has a hook, shown on the reveal under the answe
 - **#14** is an 11-month average: October 2025 wasn't collected because of the shutdown.
 - #4 and #10 have no hook yet. Questions without one just skip the line.
 - **#19** and **#25** replaced on Dec 18 (vaccines and religion read as political).
+
+# Follow-ups for questions 1 to 29 (drafted Dec 18, 2026)
+
+Two per main question, played after it on the same day (`CLAUDE.md` section 4a; rules in `follow-up-plan.md`).
+Each number was read from the linked page on Dec 18, 2026. All still need reviewer approval.
+Where a number is my own arithmetic from the page's figures, the notes say so.
+
+| # | Pos | Question | Answer | Year | Source |
+|---|---|---|---|---|---|
+| 1 | 1 | What share of U.S. households headed by someone under 35 own their home? | 37.5% | Q3 2025 | [U.S. Census Bureau (HVS)](https://www.census.gov/housing/hvs/files/qtr325/Q325press.pdf) |
+| 1 | 2 | What share of U.S. households headed by someone 65 or older own their home? | 77.9% | Q3 2025 | same |
+| 2 | 1 | What share of U.S. adults say they use Reddit? | 26% | 2025 | [Pew Research Center](https://www.pewresearch.org/internet/2025/11/20/americans-social-media-use-2025/) |
+| 2 | 2 | What share of U.S. adults ages 18 to 29 say they use Instagram? | 80% | 2025 | same |
+| 3 | 1 | What share of U.S. adults currently use e-cigarettes? | 7.0% | 2024 | [CDC NCHS](https://www.cdc.gov/nchs/data/hestat/hestat115.htm) |
+| 3 | 2 | What share of U.S. adults ages 18 to 24 smoke cigarettes? | 3.4% | 2024 | same |
+| 4 | 1 | What share of U.S. electricity comes from wind? | 11% | 2025 | [U.S. Energy Information Administration](https://www.eia.gov/energyexplained/electricity/electricity-in-the-us.php) |
+| 4 | 2 | In 1990, what share of U.S. electricity came from renewables? | 12% | 1990 | same |
+| 5 | 1 | What share of U.S. households had a dog in 1996? | 31.6% | 1996 | [AVMA](https://www.avma.org/news/pet-population-continues-increase-while-pet-spending-declines) |
+| 5 | 2 | What share of U.S. dog owners took their dog to the vet in the past year? | 74.2% | 2024 | same |
+| 6 | 1 | What share of U.S. births are by cesarean section? | 32.4% | 2025 | [CDC NCHS](https://www.cdc.gov/nchs/products/databriefs/db571.htm) |
+| 6 | 2 | What share of births to mothers 40 and older are by cesarean section? | 48.0% | 2025 | same |
+| 7 | 1 | Of every dollar Americans spend on food, what share ends up with farmers? | 12.6% | 2025 | [USDA ERS Food Dollar](https://ers.usda.gov/data-products/food-dollar/summary-findings) |
+| 7 | 2 | Of every dollar Americans spend on food, what share pays for wages and benefits of workers along the way? | 51.9% | 2025 | same |
+| 8 | 1 | On days they work, what share of U.S. workers do some or all of their work at home? | 35% | 2025 | [BLS American Time Use Survey](https://www.bls.gov/news.release/atus.nr0.htm) |
+| 8 | 2 | On days they work, what share of U.S. workers do some or all of their work at their workplace? | 70% | 2025 | same |
+| 9 | 1 | What share of U.S. public high school students with disabilities graduate within four years? | 71% | 2021-22 | [NCES](https://nces.ed.gov/programs/coe/indicator/coi/high-school-graduation-rates) |
+| 9 | 2 | West Virginia has the highest four-year graduation rate of any state. What is it? | 91% | 2021-22 | same |
+| 10 | 1 | In 1979, what share of hourly workers earned the federal minimum wage or less? | 13.4% | 1979 | [BLS](https://www.bls.gov/opub/reports/minimum-wage/2024/home.htm) |
+| 10 | 2 | What share of hourly food preparation and serving workers earn the federal minimum wage or less? | 7.1% | 2024 | same |
+| 11 | 1 | What share of Americans live in Texas? | 9.3% | 2025 | [U.S. Census Bureau](https://census.gov/newsroom/press-releases/2026/population-growth-slows.html) |
+| 11 | 2 | What share of U.S. states lost population from 2024 to 2025? | 10% | 2025 | same |
+| 12 | 1 | What share of U.S. households are married couples? | 47% | 2025 | [U.S. Census Bureau](https://www.census.gov/newsroom/press-releases/2025/families-and-living-arrangements.html) |
+| 12 | 2 | What share of U.S. adults ages 18 to 24 live in their parents' home? | 58% | 2025 | same |
+| 13 | 1 | What share of U.S. adults 65 and older live in homes with no landline, only cell phones? | 57.9% | July-Dec 2024 | [CDC NCHS](https://stacks.cdc.gov/view/cdc/174608) |
+| 13 | 2 | What share of U.S. children live in homes with no landline, only cell phones? | 86.9% | July-Dec 2024 | same |
+| 14 | 1 | What share of young people ages 16 to 24 in the labor force were unemployed in July 2025? | 10.8% | July 2025 | [BLS](https://www.bls.gov/opub/ted/2025/unemployment-rate-for-youth-ages-16-to-24-was-10-8-percent-in-july-2025.htm) |
+| 14 | 2 | What share of Americans 16 and older are in the labor force (working or looking for work)? | 63.0% | 2020-2024 | [U.S. Census Bureau QuickFacts](https://www.census.gov/quickfacts/fact/table/US/EDU685223) |
+| 15 | 1 | What share of federal spending goes to Social Security? | 22.5% | FY2025 | [Congressional Budget Office](https://www.cbo.gov/system/files/2026-02/61882-Outlook-2026.pdf) |
+| 15 | 2 | Federal debt held by the public equals what share of the U.S. economy (GDP)? | 99.4% | FY2025 | same |
+| 16 | 1 | What share of U.S. women ages 30 to 34 give birth in a given year? | 9.6% | 2025 | [CDC NCHS](https://www.cdc.gov/nchs/products/databriefs/db571.htm) |
+| 16 | 2 | What share of U.S. mothers under 20 start prenatal care in the first trimester? | 58.4% | 2025 | same |
+| 17 | 1 | What share of U.S. adults ages 18 to 34 say they drink alcohol? | 50% | 2025 | [Gallup](https://news.gallup.com/poll/467507/record-low-say-drink-alcohol.aspx) |
+| 17 | 2 | Among U.S. adults who drink, what share say they drink beer most often? | 38% | 2025 | same |
+| 18 | 1 | What share of U.S. land is cropland? | 17% | 2017 | [USDA ERS](https://www.ers.usda.gov/amber-waves/2024/december/ers-data-series-tracks-major-uses-of-u-s-land-with-a-focus-on-agriculture) |
+| 18 | 2 | What share of U.S. land is forest? | 28% | 2017 | same |
+| 19 | 1 | What share of U.S. adults meet the federal guideline for cardio exercise (150 minutes a week)? | 47.2% | 2024 | [CDC NCHS](https://www.cdc.gov/nchs/products/databriefs/db555.htm) |
+| 19 | 2 | What share of U.S. adults 65 and older meet the federal guideline for cardio exercise? | 38.4% | 2024 | same |
+| 20 | 1 | What share of government workers belong to a union? | 32.9% | 2025 | [BLS](https://www.bls.gov/opub/ted/2026/union-membership-rate-10-0-percent-in-2025.htm) |
+| 20 | 2 | What share of private-sector workers belong to a union? | 5.9% | 2025 | same |
+| 21 | 1 | What share of Americans are under 18? | 21.1% | 2025 | [U.S. Census Bureau](https://www.census.gov/newsroom/press-releases/2026/vintage-2025-pop-estimates.html) |
+| 21 | 2 | In what share of U.S. states do people 65 and older outnumber children? | 34% | 2025 | [Stateline, from Census data](https://stateline.org/2026/06/25/in-more-states-older-people-outnumber-children/) |
+| 22 | 1 | What share of U.S. electricity comes from natural gas? | 41% | 2025 | [U.S. Energy Information Administration](https://www.eia.gov/energyexplained/electricity/electricity-in-the-us.php) |
+| 22 | 2 | What share of U.S. electricity comes from solar? | 7% | 2025 | same |
+| 23 | 1 | What share of U.S. adults say they ate less meat in the past year? | 23% | 2019 | [Gallup](https://news.gallup.com/poll/282779/nearly-one-four-cut-back-eating-meat.aspx) |
+| 23 | 2 | Among people eating less meat, what share say health is a major reason? | 70% | 2019 | same |
+| 24 | 1 | What share of U.S. children live below the official poverty line? | 13.4% | 2025 | [U.S. Census Bureau](https://www.census.gov/newsroom/press-releases/2026/income-poverty-health-insurance-coverage.html) |
+| 24 | 2 | What share of Americans were covered by Medicaid at some point in the year? | 17.1% | 2025 | same |
+| 25 | 1 | What share of U.S. adults ages 30 to 49 have a tattoo? | 46% | 2023 | [Pew Research Center](https://www.pewresearch.org/short-reads/2023/08/15/32-of-americans-have-a-tattoo-including-22-who-have-more-than-one/) |
+| 25 | 2 | Among U.S. adults with a tattoo, what share regret getting one? | 24% | 2023 | same |
+| 26 | 1 | What share of U.S. adults ages 40 to 59 have obesity? | 46.4% | 2021-23 | [CDC NCHS](https://www.cdc.gov/nchs/products/databriefs/db508.htm) |
+| 26 | 2 | What share of U.S. children and teens (ages 2 to 19) have obesity? | 21.1% | 2021-23 | [CDC NCHS](https://cdc.gov/nchs/blog/posts/2024/10/quickstats-prevalence-of-obesity-and-severe-obesity-among-persons-aged-2-19-years-united-states-1999-2000-through-2021-2023.html) |
+| 27 | 1 | What share of U.S. adults 25 and older finished high school? | 89.6% | 2020-2024 | [U.S. Census Bureau QuickFacts](https://www.census.gov/quickfacts/fact/table/US/EDU685223) |
+| 27 | 2 | In 1970, what share of U.S. adults 25 and older had a bachelor's degree or higher? | 11.0% | 1970 | [NCES Digest, table 104.10](https://nces.ed.gov/programs/digest/d20/tables/dt20_104.10.asp) |
+| 28 | 1 | What share of Americans had health insurance through an employer at some point in the year? | 53.5% | 2025 | [U.S. Census Bureau](https://www.census.gov/newsroom/press-releases/2026/income-poverty-health-insurance-coverage.html) |
+| 28 | 2 | What share of Americans were covered by Medicare at some point in the year? | 20.1% | 2025 | same |
+| 29 | 1 | In 2019, what share of U.S. high school students currently vaped? | 27.5% | 2019 | [CDC](https://archive.cdc.gov/www_cdc_gov/media/releases/2019/1205-nyts-2019.html) |
+| 29 | 2 | What share of U.S. middle and high school students currently use nicotine pouches? | 1.7% | 2025 | [FDA and CDC, NYTS](https://www.fda.gov/tobacco-products/ctp-newsroom/national-youth-tobacco-survey-fda-publishes-peer-reviewed-journal-article-releases-2025-findings) |
+
+## Follow-up notes
+- **Hooks are left out for now.** Each follow-up can get one later; the plan's give-away rule applies to them too.
+- **My arithmetic:** #11-2 is 5 of 50 states (California, Hawaii, New Mexico, Vermont, West Virginia). #16-1 is 96.3 births per 1,000 women.
+  #21-2 is 17 of 50 states. #15 shares are CBO dollar figures divided by total outlays ($7,010B).
+- **#4 and #22** are both from EIA's 2025 page, which rounds to whole points ("about 11%"). The main #4 answer (~23%, 2024) comes from an older EIA page;
+  EIA now says about 24% for 2025. Worth updating #4's main answer to the same page and year.
+- **#7:** the ERS food-dollar series (where each dollar of food spending ends up), not the income-share series the main question uses.
+- **#14-1** is one month (July, not seasonally adjusted), when summer jobs push youth numbers up. BLS doesn't post an annual youth rate on that page.
+- **#14-2** is from the ACS 5-year estimates (2020-2024), as QuickFacts shows it.
+- **#21-2** cites Stateline's report of Census estimates. Swap in the Census release if a reviewer prefers a primary source.
+- **#23** data is from 2019, the newest Gallup reading on eating less meat.
+- **Picked to avoid group labels:** no slices by party, race, religion or income, even where the source had them.
+- **Close numbers on the same day:** #24-1 (13.4%) and the main (10.2%), and #26-1 (46.4%) and the main (40.3%), are a few points apart. Each is still a separate guess.

@@ -4,6 +4,19 @@ import { supabase } from './supabase';
 
 export type AttemptStatus = 'in_progress' | 'answered' | 'forfeited' | 'timed_out' | 'passed';
 
+/** The day so far: follow-up progress and the day total. Never has question text or answers. */
+export type Day = {
+  main_finished: boolean;
+  /** Main question score (0 after a miss). */
+  main_score: number;
+  /** Multiplier the next follow-up will use, from the main question's accuracy. */
+  multiplier: number;
+  followup_count: number;
+  followups: { position: number; status: AttemptStatus | null; points: number | null; multiplier: number | null }[];
+  followup_points: number;
+  day_total: number;
+};
+
 export type Today = {
   game_date: string;
   next_game_at: string;
@@ -14,6 +27,7 @@ export type Today = {
   question_number: number | null;
   attempt_status: AttemptStatus | null;
   score: number | null;
+  day: Day;
 };
 
 /** What "I'm ready" returns: the question, never the answer. */
@@ -22,12 +36,22 @@ export type StartedAttempt = {
   started_at: string;
   server_now: string;
   answer_window_seconds: number;
+  /** 0 = the main question, 1 and 2 = follow-ups. */
+  position: number;
+  /** Follow-ups only. */
+  followup_count?: number;
+  multiplier?: number;
   question: { number: number; text: string; unit: string; min: number; max: number };
 };
 
 export type Reveal = {
   attempt_id: string;
   status: AttemptStatus;
+  /** 0 = the main question, 1 and 2 = follow-ups. */
+  position: number;
+  /** Follow-ups only: the multiplier and the points it earned (score x multiplier). */
+  multiplier: number | null;
+  points: number | null;
   guess: number | null;
   seconds: number | null;
   score: number;
@@ -52,6 +76,7 @@ export type Reveal = {
     /** Optional one-liner shown under the answer, like "In an Ipsos study, Americans guessed 22%." */
     hook: string | null;
   };
+  day: Day;
 };
 
 /** Error codes raised by the database functions. */
@@ -64,6 +89,9 @@ export type GameErrorCode =
   | 'already_played'
   | 'attempt_not_found'
   | 'not_finished'
+  | 'main_not_finished'
+  | 'previous_not_finished'
+  | 'no_followup'
   | 'network';
 
 export class GameError extends Error {
@@ -83,6 +111,9 @@ const KNOWN: GameErrorCode[] = [
   'no_question_today',
   'already_played',
   'attempt_not_found',
+  'main_not_finished',
+  'previous_not_finished',
+  'no_followup',
   'not_finished',
 ];
 
@@ -120,18 +151,39 @@ async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 const num = (n: unknown) => (n === null || n === undefined ? null : Number(n));
 
 export const api = {
-  getToday: () => call<Today>('get_today'),
+  getToday: async () => {
+    const t = await call<Today>('get_today');
+    return { ...t, day: normalizeDay(t.day) };
+  },
   saveProfile: (displayName: string) =>
     call<{ display_name: string }>('save_profile', { p_display_name: displayName, p_confirm_13_plus: true }),
-  startAttempt: async () => {
-    const s = await call<StartedAttempt>('start_attempt');
-    return { ...s, question: { ...s.question, min: Number(s.question.min), max: Number(s.question.max) } };
-  },
+  startAttempt: async () => normalizeStarted(await call<StartedAttempt>('start_attempt')),
+  /** Starts follow-up 1 or 2 once the main question is finished. Returns its text, never its answer. */
+  startFollowup: async (position: number) =>
+    normalizeStarted(await call<StartedAttempt>('start_followup', { p_position: position })),
   /** Pass null when the clock ran out on the phone; the server decides either way. */
   lockAttempt: async (attemptId: string, guess: number | null) =>
     normalizeReveal(await call<Reveal>('lock_attempt', { p_attempt_id: attemptId, p_guess: guess })),
-  getReveal: async () => normalizeReveal(await call<Reveal>('get_reveal')),
+  /** Today's finished result: the main question (0) or a follow-up (1, 2). */
+  getReveal: async (position = 0) => normalizeReveal(await call<Reveal>('get_reveal', { p_position: position })),
 };
+
+function normalizeStarted(s: StartedAttempt): StartedAttempt {
+  return {
+    ...s,
+    position: Number(s.position ?? 0),
+    multiplier: s.multiplier === undefined ? undefined : Number(s.multiplier),
+    question: { ...s.question, min: Number(s.question.min), max: Number(s.question.max) },
+  };
+}
+
+function normalizeDay(d: Day): Day {
+  return {
+    ...d,
+    multiplier: Number(d.multiplier),
+    followups: d.followups.map((f) => ({ ...f, multiplier: num(f.multiplier) })),
+  };
+}
 
 function normalizeReveal(r: Reveal): Reveal {
   return {
@@ -140,6 +192,9 @@ function normalizeReveal(r: Reveal): Reveal {
     seconds: num(r.seconds),
     accuracy: num(r.accuracy),
     percentile: num(r.percentile),
+    position: Number(r.position ?? 0),
+    multiplier: num(r.multiplier),
+    day: normalizeDay(r.day),
     question: { ...r.question, min: Number(r.question.min), max: Number(r.question.max), answer: Number(r.question.answer) },
   };
 }

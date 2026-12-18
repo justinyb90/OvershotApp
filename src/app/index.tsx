@@ -8,6 +8,7 @@ import { Message } from '@/components/message';
 import { Screen } from '@/components/screen';
 import { TAGLINE } from '@/copy';
 import { api, GameError, type Today } from '@/lib/api';
+import { followupsLeft, nextFollowup } from '@/lib/day';
 import { formatCountdown } from '@/lib/standing';
 import { useAuth } from '@/state/auth';
 import { useRound } from '@/state/round';
@@ -71,6 +72,20 @@ export default function Home() {
     }
   };
 
+  const keepGoing = async (position: number) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await round.startFollowup(position);
+      router.push('/question');
+    } catch {
+      await load();
+      setError('Couldn’t start the follow-up. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const onSignOut = async () => {
     round.reset();
     await signOut();
@@ -78,6 +93,9 @@ export default function Home() {
 
   const finished = today?.attempt_status && today.attempt_status !== 'in_progress';
   const missed = today?.attempt_status === 'timed_out' || today?.attempt_status === 'forfeited';
+  const next = today ? nextFollowup(today.day) : null;
+  const left = today ? followupsLeft(today.day) : 0;
+  const hasFollowups = (today?.day.followup_count ?? 0) > 0;
 
   return (
     <Screen>
@@ -113,14 +131,31 @@ export default function Home() {
         <>
           <View style={styles.card}>
             <Text style={styles.cardEyebrow}>Question #{today.question_number} · done</Text>
-            <Text style={styles.cardBig}>{missed ? '❌ Missed' : `${today.score ?? 0} points`}</Text>
+            <Text style={styles.cardBig}>
+              {missed && !hasFollowups ? '❌ Missed' : `${hasFollowups ? today.day.day_total : (today.score ?? 0)} points`}
+            </Text>
+            {hasFollowups ? (
+              <Text style={styles.cardNote}>
+                {missed ? '❌ Main question missed' : `Main question ${today.day.main_score}`} · follow-ups{' '}
+                {today.day.followup_points}
+                {left > 0 ? ` · ${left} follow-up${left === 1 ? '' : 's'} left` : ''}
+              </Text>
+            ) : null}
             <Text style={styles.cardNote}>
               {missed ? 'The clock ran out today.' : 'Your answer is locked in.'} Next question in{' '}
               <Countdown to={today.next_game_at} onDone={load} />.
             </Text>
           </View>
           <View style={styles.cta}>
-            <Button label={busy ? 'Loading…' : 'See today’s result'} onPress={seeResult} disabled={busy} />
+            {next !== null ? (
+              <Button label={busy ? 'Starting…' : 'Keep going'} onPress={() => keepGoing(next)} disabled={busy} />
+            ) : null}
+            <Button
+              label={busy && next === null ? 'Loading…' : 'See today’s result'}
+              variant={next !== null ? 'secondary' : undefined}
+              onPress={seeResult}
+              disabled={busy}
+            />
             {error && <Message tone="warn">{error}</Message>}
           </View>
         </>

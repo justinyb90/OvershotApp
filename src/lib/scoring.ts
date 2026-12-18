@@ -65,3 +65,25 @@ export function formatPoints(n: number): string {
 export function formatSeconds(seconds: number): string {
   return `${(Math.round(seconds * 10) / 10).toFixed(1)}s`;
 }
+
+// Follow-ups (CLAUDE.md sections 4a and 5). Mirrored by followup_multiplier() / followup_points() in Postgres;
+// both are checked against followup-cases.json.
+
+/**
+ * Multiplier for the day's follow-ups, from the main question's accuracy (speed doesn't count):
+ * 1 + accuracy / 100, rounded to one decimal, so 1.0x to 2.0x. A missed main question gives 1.0x.
+ */
+export function followupMultiplier(mainAccuracy: number | null): number {
+  const a = clamp(mainAccuracy ?? 0, 0, 100);
+  return 1 + Math.round((a / 100) * 10) / 10;
+}
+
+/** A follow-up's points: its unrounded score (accuracy + speed bonus, max 120) times the multiplier. Max 240. */
+export function followupPoints(scoreExact: number, multiplier: number): number {
+  return Math.round(scoreExact * multiplier);
+}
+
+/** "1.7x", "2x" */
+export function formatMultiplier(m: number): string {
+  return `${formatPoints(m)}x`;
+}

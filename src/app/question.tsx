@@ -8,6 +8,7 @@ import { GuessSlider } from '@/components/guess-slider';
 import { Message } from '@/components/message';
 import { Screen } from '@/components/screen';
 import { TimerRing } from '@/components/timer-ring';
+import { formatMultiplier } from '@/lib/scoring';
 import { useRound } from '@/state/round';
 import { colors, fonts, radius, shadow } from '@/theme';
 
@@ -54,6 +55,7 @@ export default function QuestionScreen() {
 
   if (!attempt) return <Redirect href="/" />;
   const { question } = attempt;
+  const followup = attempt.position > 0;
 
   const onLock = () => {
     if (guess === null) return;
@@ -67,8 +69,17 @@ export default function QuestionScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <View style={styles.pill}>
-          <Text style={styles.pillText}>Question #{question.number}</Text>
+        <View style={styles.pills}>
+          <View style={styles.pill}>
+            <Text style={styles.pillText}>
+              {followup ? `Follow-up ${attempt.position} of ${attempt.followup_count ?? 2}` : `Question #${question.number}`}
+            </Text>
+          </View>
+          {followup && attempt.multiplier !== undefined ? (
+            <View style={[styles.pill, styles.multPill]}>
+              <Text style={[styles.pillText, styles.multText]}>{formatMultiplier(attempt.multiplier)}</Text>
+            </View>
+          ) : null}
         </View>
         <TimerRing secondsLeft={Math.ceil(remaining)} fraction={fraction} />
       </View>
@@ -120,7 +131,9 @@ export default function QuestionScreen() {
               onPress={onLock}
               disabled={guess === null || sending || expired}
             />
-            <Text style={styles.rule}>Leaving the app now forfeits today.</Text>
+            <Text style={styles.rule}>
+              {followup ? 'Leaving the app now forfeits this follow-up.' : 'Leaving the app now forfeits today.'}
+            </Text>
           </>
         )}
       </View>
@@ -130,6 +143,9 @@ export default function QuestionScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  pills: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  multPill: { backgroundColor: colors.answerSoft },
+  multText: { color: colors.answer },
   pill: { backgroundColor: colors.primarySoft, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
   pillText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.primaryDeep },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 22, ...shadow },

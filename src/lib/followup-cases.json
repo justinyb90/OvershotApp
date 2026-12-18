@@ -1,0 +1,86 @@
+{
+  "multipliers": [
+    {
+      "main_off_by": 0,
+      "main_accuracy": 100.0,
+      "multiplier": 2.0
+    },
+    {
+      "main_off_by": 1,
+      "main_accuracy": 93.444444,
+      "multiplier": 1.9
+    },
+    {
+      "main_off_by": 3,
+      "main_accuracy": 81.0,
+      "multiplier": 1.8
+    },
+    {
+      "main_off_by": 5,
+      "main_accuracy": 69.444444,
+      "multiplier": 1.7
+    },
+    {
+      "main_off_by": 10,
+      "main_accuracy": 44.444444,
+      "multiplier": 1.4
+    },
+    {
+      "main_off_by": 15,
+      "main_accuracy": 25.0,
+      "multiplier": 1.3
+    },
+    {
+      "main_off_by": 20,
+      "main_accuracy": 11.111111,
+      "multiplier": 1.1
+    },
+    {
+      "main_off_by": 29,
+      "main_accuracy": 0.111111,
+      "multiplier": 1.0
+    },
+    {
+      "main_off_by": 30,
+      "main_accuracy": 0.0,
+      "multiplier": 1.0
+    },
+    {
+      "main_off_by": 45,
+      "main_accuracy": 0.0,
+      "multiplier": 1.0
+    }
+  ],
+  "points": [
+    {
+      "score_exact": 92.88,
+      "multiplier": 1.7,
+      "points": 158
+    },
+    {
+      "score_exact": 120,
+      "multiplier": 2.0,
+      "points": 240
+    },
+    {
+      "score_exact": 0,
+      "multiplier": 2.0,
+      "points": 0
+    },
+    {
+      "score_exact": 55.5,
+      "multiplier": 1.0,
+      "points": 56
+    },
+    {
+      "score_exact": 80.555556,
+      "multiplier": 1.4,
+      "points": 113
+    },
+    {
+      "score_exact": 44.4,
+      "multiplier": 1.3,
+      "points": 58
+    }
+  ]
+}
