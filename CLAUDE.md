@@ -146,7 +146,7 @@ score    = accuracy + bonus                          -- max 120
   shrinks in proportion to accuracy in between, so there's no cliff: off by 5 at 3 s → accuracy 69, bonus round(20 × 0.8 × 0.69) = 11, score 80;
   off by 10 at 3 s → accuracy 44, bonus 7, score 51; off by 30+ → 0 + 0. Fast random guesses earn almost nothing.
 
-### Follow-up scoring  **[GUESS]**
+### Follow-up scoring **[GUESS]**
 Each follow-up is scored with the same formula as the main question (accuracy + speed bonus, max 120), then multiplied:
 
 ```
@@ -173,7 +173,7 @@ day_total  = main score + follow-up points           -- max 120 + 2 * 240 = 600
 - **One "life happens" pass per week:** lets the user redo a forfeited day (e.g. after an incoming call).
 - **Only the first locked answer counts;** no retries.
 - **Screenshots** during a question can't be blocked. Log them for review (`expo-screen-capture` listener).
-- **Follow-ups ** use the same rules: text hidden until I'm ready, 15 s window, server timing, one locked answer.
+- **Follow-ups** use the same rules: text hidden until I'm ready, 15 s window, server timing, one locked answer.
   **[GUESS]** Leaving the app mid-follow-up forfeits that follow-up only (0 points); it doesn't touch the main result or the streak.
   The weekly pass doesn't apply to follow-ups.
 
@@ -203,7 +203,7 @@ day_total  = main score + follow-up points           -- max 120 + 2 * 240 = 600
 - A day counts if the user has an `answered` attempt for it (including a redo after a pass).
 - A `forfeited` or `timed_out` day with no pass, or a day not played, breaks the streak.
 - Streaks are derived from `attempts`, with `current_streak` / `longest_streak` cached on `users` after each finished attempt.
-- Follow-ups  never affect the streak.
+- Follow-ups never affect the streak.
 - **[GUESS] Game day** = calendar date in `America/New_York`, so everyone gets the same question at the same time.
 
 ---
@@ -317,7 +317,7 @@ A daily Supabase cron job at the drop time publishes the day's question (`publis
   show a friendly "No question today" state if a date is missing; never run two questions on the same topic in a row.
 - **Neutral topics only** (Justin, Dec 18): no questions on hot-button issues (immigration, guns, abortion, religion, sexuality,
   taxes on the rich, foreign aid, climate, crime, vaccines). Batch 1 was revised on Dec 18 to replace those; see `question-bank.md`.
-- **Follow-ups :** every main question needs 2 approved follow-ups on its topic before its date is scheduled.
+- **Follow-ups:** every main question needs 2 approved follow-ups on its topic before its date is scheduled.
   Rules and workflow in `follow-up-plan.md`. 90 days of play = 90 main + 180 follow-ups.
 - Keep wording neutral, with the same verb style for every topic. #13 is a "guess what the public thinks" question and could become its own category.
 
