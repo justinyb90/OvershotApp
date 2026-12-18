@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -7,17 +8,12 @@ import { Message } from '@/components/message';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { TAGLINE } from '@/copy';
+import { looksLikeEmail, SIGN_IN_METHOD } from '@/lib/sign-in-method';
 import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/state/auth';
 import { colors, fonts } from '@/theme';
 
-const looksLikeEmail = (s: string) => /^\S+@\S+\.\S+$/.test(s.trim());
-
-/**
- * How players sign in. 'password' works with Supabase's built-in email settings (no emails sent, "Confirm email" off),
- * which is what we use while testing. 'code' (6-digit email code, the plan for launch, CLAUDE.md section 4) needs
- * custom SMTP so the email template can include the code. Set EXPO_PUBLIC_SIGN_IN_METHOD=code in .env to switch.
- */
-const METHOD = process.env.EXPO_PUBLIC_SIGN_IN_METHOD === 'code' ? 'code' : 'password';
+const METHOD = SIGN_IN_METHOD;
 
 export default function SignIn() {
   return METHOD === 'code' ? <CodeSignIn /> : <PasswordSignIn />;
@@ -25,6 +21,7 @@ export default function SignIn() {
 
 /** Email + password. Testing only, until custom SMTP is set up for email codes. */
 function PasswordSignIn() {
+  const { isGuest } = useAuth();
   const [mode, setMode] = useState<'sign-in' | 'create'>('sign-in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -73,7 +70,7 @@ function PasswordSignIn() {
             {'\n'}
             <Text style={{ color: colors.primary }}>{TAGLINE.punch}</Text>
           </Text>
-          <Text style={styles.sub}>{creating ? 'Create your account.' : 'Sign in to play today’s question.'}</Text>
+          <Text style={styles.sub}>{creating ? 'Create your account.' : 'Sign in to your account.'}</Text>
         </View>
 
         <View style={styles.form}>
@@ -104,16 +101,20 @@ function PasswordSignIn() {
             onPress={submit}
             disabled={!canSubmit}
           />
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              setMode(creating ? 'sign-in' : 'create');
-              setError(null);
-            }}
-            style={styles.link}>
-            <Text style={styles.linkText}>{creating ? 'Have an account? Sign in' : 'New here? Create an account'}</Text>
-          </Pressable>
+          {/* A guest makes an account from the account screen instead, so their history comes with them. */}
+          {!isGuest && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setMode(creating ? 'sign-in' : 'create');
+                setError(null);
+              }}
+              style={styles.link}>
+              <Text style={styles.linkText}>{creating ? 'Have an account? Sign in' : 'New here? Create an account'}</Text>
+            </Pressable>
+          )}
           {error && <Message tone="warn">{error}</Message>}
+          <Footer />
         </View>
       </KeyboardAvoidingView>
     </Screen>
@@ -122,6 +123,7 @@ function PasswordSignIn() {
 
 /** Email sign-in with a 6-digit code (Supabase email OTP). No passwords. Needs custom SMTP. */
 function CodeSignIn() {
+  const { isGuest } = useAuth();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -133,14 +135,16 @@ function CodeSignIn() {
     setError(null);
     const { error: e } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { shouldCreateUser: true },
+      options: { shouldCreateUser: !isGuest },
     });
     setBusy(false);
     if (e) {
       setError(
         e.status === 429
           ? 'Too many codes requested. Wait a minute and try again.'
-          : `Couldn't send the code: ${e.message}`,
+          : isGuest && e.message.toLowerCase().includes('signups not allowed')
+            ? 'No account uses that email yet. Go back and add it to your guest profile instead.'
+            : `Couldn't send the code: ${e.message}`,
       );
       return;
     }
@@ -226,9 +230,27 @@ function CodeSignIn() {
             </>
           )}
           {error && <Message tone="warn">{error}</Message>}
+          <Footer />
         </View>
       </KeyboardAvoidingView>
     </Screen>
+  );
+}
+
+/** Way back to playing without an account. Guests are told their guest results stay with the guest. */
+function Footer() {
+  const { isGuest, setShowSignIn } = useAuth();
+  // Signed out, closing sign-in opens the welcome screen; a guest just goes back to the account screen.
+  const back = () => (isGuest ? (router.canGoBack() ? router.back() : router.replace('/')) : setShowSignIn(false));
+  return (
+    <>
+      {isGuest && (
+        <Message>Signing in switches this phone to that account. What you played as a guest stays with the guest.</Message>
+      )}
+      <Pressable accessibilityRole="button" onPress={back} style={styles.link}>
+        <Text style={styles.linkText}>{isGuest ? 'Back' : 'Play without an account'}</Text>
+      </Pressable>
+    </>
   );
 }
 
