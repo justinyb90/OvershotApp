@@ -28,6 +28,8 @@ begin
       (c->>'seconds')::numeric, (c->>'min')::numeric, (c->>'max')::numeric);
     assert abs(g.accuracy - (c->>'accuracy')::numeric) < 0.0001 and g.bonus = (c->>'bonus')::int and g.score = (c->>'score')::int,
       format('score_guess mismatch for %s: got %s/%s/%s', c, g.accuracy, g.bonus, g.score);
+    assert abs(public.score_exact((c->>'guess')::numeric, (c->>'actual')::numeric, (c->>'seconds')::numeric,
+      (c->>'min')::numeric, (c->>'max')::numeric) - (c->>'exact')::numeric) < 0.0001, format('score_exact mismatch for %s', c);
   end loop;
 end $$;
 
@@ -79,6 +81,8 @@ do $$ begin assert (public.get_reveal()->>'score')::int = 55; end $$;
 do $$ declare q json := public.get_reveal()->'question'; begin
   assert q->>'hook' = 'The peak was 69.2% in 2004.', q::text;
 end $$;
+-- The unrounded score used for ranking is saved (accuracy 45.8 + bonus just under 9.2).
+do $$ begin assert (select score_exact from public.attempts) between 54.8 and 55.0; end $$;
 -- Can see own attempt rows only.
 do $$ begin assert (select count(*) from public.attempts) = 1; end $$;
 

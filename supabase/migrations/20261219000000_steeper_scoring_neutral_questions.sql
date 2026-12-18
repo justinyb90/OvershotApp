@@ -25,6 +25,79 @@ begin
 end;
 $$;
 
+-- 3) Fewer ties in "better than X%" (Justin, Dec 18). Players see the whole-number score, but ranking uses the
+--    unrounded score with the answer time measured to the microsecond, so two players rarely tie.
+--    Off by 30+ still scores exactly 0 for everyone (no speed bonus for a wrong guess).
+alter table public.attempts add column if not exists score_exact numeric;
+
+-- accuracy + speed bonus, without rounding. Mirrors scoreAttempt().exact in src/lib/scoring.ts.
+create or replace function public.score_exact(
+  p_guess numeric, p_actual numeric, p_seconds numeric, p_min numeric default 0, p_max numeric default 100
+) returns numeric
+language sql immutable set search_path = '' as $$
+  select g.accuracy * (1 + 0.2 * least(1, greatest(0, 1 - p_seconds / 15)))
+    from public.score_guess(p_guess, p_actual, p_seconds, p_min, p_max) g
+$$;
+
+-- Same as in the stage 2 migration, but compares unrounded scores (older attempts fall back to the whole score).
+create or replace function public.rank_of(p_attempt uuid, out players int, out player_rank int, out percentile numeric)
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  a public.attempts;
+  mine numeric;
+begin
+  select * into a from public.attempts where id = p_attempt;
+  mine := coalesce(a.score_exact, a.score);
+  select count(*)::int,
+         1 + count(*) filter (where coalesce(x.score_exact, x.score) > mine)::int,
+         round(100.0 * count(*) filter (where coalesce(x.score_exact, x.score) < mine) / greatest(count(*), 1), 1)
+    into players, player_rank, percentile
+    from public.attempts x
+   where x.question_id = a.question_id and x.status = 'answered';
+end;
+$$;
+
+-- Same as in the stage 2 migration, plus saving score_exact.
+create or replace function public.lock_attempt(p_attempt_id uuid, p_guess numeric default null) returns json
+language plpgsql volatile security definer set search_path = '' as $$
+declare
+  uid uuid := auth.uid();
+  a public.attempts;
+  q public.questions;
+  secs numeric;
+  s record;
+  r record;
+begin
+  if uid is null then raise exception 'not_signed_in'; end if;
+  select * into a from public.attempts where id = p_attempt_id and user_id = uid for update;
+  if a.id is null then raise exception 'attempt_not_found'; end if;
+  if a.status <> 'in_progress' then
+    -- Only the first locked answer counts: return the existing result instead of changing it.
+    return public.reveal_json(a.id);
+  end if;
+
+  select * into q from public.questions where id = a.question_id;
+  secs := extract(epoch from now() - a.started_at);
+
+  if p_guess is null or secs > public.answer_window_seconds() + public.answer_grace_seconds() then
+    update public.attempts set status = 'timed_out', locked_at = now(), score = 0 where id = a.id;
+  else
+    p_guess := least(q.max, greatest(q.min, p_guess));
+    select * into s from public.score_guess(p_guess, q.answer, least(secs, public.answer_window_seconds()), q.min, q.max);
+    update public.attempts
+       set status = 'answered', locked_at = now(), guess = p_guess, score = s.score,
+           score_exact = public.score_exact(p_guess, q.answer, least(secs, public.answer_window_seconds()), q.min, q.max)
+     where id = a.id;
+    select * into r from public.rank_of(a.id);
+    update public.attempts set percentile = r.percentile where id = a.id;
+  end if;
+
+  return public.reveal_json(a.id);
+end;
+$$;
+
+grant execute on function public.score_exact(numeric, numeric, numeric, numeric, numeric) to authenticated;
+
 -- 2) Questions. Swaps out the politically loaded ones (immigration, guns, abortion, taxes on top earners,
 --    foreign aid, LGBTQ+ identity, religion, world CO2, crime opinion, childhood vaccines) for neutral ones.
 --    Only questions scheduled after today change: today's question and past days stay as played.

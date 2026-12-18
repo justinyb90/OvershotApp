@@ -9,5 +9,6 @@ describe('scoring cases shared with the server', () => {
     expect(r.accuracy).toBeCloseTo(c.accuracy, 4);
     expect(r.bonus).toBe(c.bonus);
     expect(r.score).toBe(c.score);
+    expect(r.exact).toBeCloseTo(c.exact, 4);
   });
 });

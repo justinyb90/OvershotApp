@@ -111,6 +111,7 @@ score    = accuracy + bonus                          -- max 120
 - **[GUESS] Non-percentage questions:** measure error in percent of the slider range, `abs(guess - actual) * 100 / (max - min)`,
   so the same formula works. For 0–100 questions this is identical to the formula above.
 - **[GUESS] Percentile:** share of today's answered attempts with a lower score; show as "Top X%".
+  Ranking uses the unrounded score (`attempts.score_exact`, answer time to the microsecond) so few players tie (Justin, Dec 18).
   Forfeits/timeouts are left out. Compute live and label "so far" until the day ends; store the value at lock time in `attempts.percentile`.
   With fewer than 20 players today, show "Rank 3 of 12" instead.
 - **A wrong guess gets no speed bonus** (Justin, Dec 14). **[GUESS]** "Wrong" = accuracy 0 (off by 30+ points), and the bonus

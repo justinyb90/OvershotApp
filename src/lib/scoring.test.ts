@@ -61,6 +61,13 @@ describe('scoreAttempt', () => {
     expect(r.bonus).toBe(11);
   });
 
+  it('breaks ties between equal whole-number scores with the unrounded score', () => {
+    const a = scoreAttempt({ guess: 30, actual: 25, seconds: 4.0 });
+    const b = scoreAttempt({ guess: 30, actual: 25, seconds: 4.2 });
+    expect(a.score).toBe(b.score);
+    expect(a.exact).toBeGreaterThan(b.exact);
+  });
+
   it('rejects an empty range', () => {
     expect(() => scoreAttempt({ guess: 1, actual: 1, seconds: 1, min: 5, max: 5 })).toThrow();
   });

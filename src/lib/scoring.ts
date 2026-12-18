@@ -28,6 +28,8 @@ export type ScoreResult = {
   bonus: number;
   /** accuracy + bonus, rounded. Max 120. */
   score: number;
+  /** accuracy + unrounded speed bonus. Used only to rank players, so fewer of them tie. */
+  exact: number;
 };
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -50,6 +52,7 @@ export function scoreAttempt({ guess, actual, seconds, min = 0, max = 100 }: Sco
     bonus,
     // [GUESS] accuracy can be fractional when the real number has decimals (e.g. 15.4%); the stored score is an int.
     score: Math.round(accuracy + bonus),
+    exact: accuracy * (1 + (MAX_SPEED_BONUS / 100) * speed),
   };
 }
 
