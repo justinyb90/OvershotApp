@@ -43,7 +43,7 @@ It should feel like Wordle or BeReal, not a civics lesson.
 
 ## 2. v1 scope
 
-**In v1:** sign-in, daily question, timer + slider, reveal with score/percentile/speed, streaks, background-forfeit,
+**In v1:** play without an account (optional sign-in to keep your streak), daily question, timer + slider, reveal with score/percentile/speed, streaks, background-forfeit,
 weekly pass, friends (link + contacts) with answer-to-unlock, share card image, daily push, TestFlight beta.
 
 **Out of scope for v1:** comments/chat, public leaderboards, asking for political affiliation, ads,
@@ -85,8 +85,21 @@ log the data now so it can be added).
 5. **Share card** (`Share.dc.html`): question number, "Off by X", percentile, speed, a 7-day strip, streak, tagline.
    Rendered as an image for Messages, Instagram and so on. Forfeited day shows ❌. **[GUESS]** Never show the real number (spoiler).
 6. **[GUESS] Onboarding:** 3 short cards (how it works, scoring, stay-in-the-app rule), skippable.
-7. **[GUESS] Sign in:** email 6-digit code (Supabase OTP), then display name. Confirm 13+. No social login in v1.
-   While testing (until custom SMTP is set up) the app uses email + password with "Confirm email" off; `EXPO_PUBLIC_SIGN_IN_METHOD=code` switches to codes.
+7. **No account needed to play** (Justin, Dec 18). First launch shows a welcome screen: tagline, "I'm 13 or older"
+   checkbox and **Play now**, which signs the player in as a Supabase **anonymous user** (a real user id, so every RPC and
+   RLS rule works unchanged; `auth.users.is_anonymous = true`). Guests play, score, rank and keep a streak like anyone else.
+   - **Keep your streak (optional account):** a guest can add an email from the home screen ("Save progress", and a
+     "Keep your streak" button after playing). This links the email to the **same user id**, so all their history stays
+     (`updateUser({ email })`, then a password while testing or a 6-digit `email_change` code at launch). Never `signUp()`
+     for this: it would create a second user.
+   - "Have an account? Sign in" is on the welcome screen. A guest who signs in to an existing account switches to it;
+     the guest's results stay with the guest (no merging in v1) **[GUESS]**.
+   - Guests have no sign-out button (it would lose everything). Uninstalling the app loses a guest's history.
+   - **[GUESS]** Guest display name is "Guest" until they add an account; friends (Stage 4) need an account.
+   - **[GUESS]** Later: Sign in with Apple as a second way to link, a CAPTCHA if anonymous sign-ups get abused
+     (Supabase limits them to 30 an hour per IP), and a job that deletes guests inactive for 90+ days.
+   - Accounts: email 6-digit code (Supabase OTP), then display name. Confirm 13+. No social login in v1.
+     While testing (until custom SMTP is set up) the app uses email + password with "Confirm email" off; `EXPO_PUBLIC_SIGN_IN_METHOD=code` switches to codes.
 8. **[GUESS] Settings:** reminder time, sign out, delete account (Apple requires in-app account deletion), privacy policy and terms links.
 
 ---

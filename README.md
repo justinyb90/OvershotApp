@@ -22,6 +22,8 @@ The database code lives in [`supabase/`](supabase/): `migrations/` (tables, acce
 3. **New query** again, paste `supabase/seed.sql`, **Run**.
 4. **Authentication** → **Sign In / Providers** → **Email**. Turn **off** "Confirm email" and click **Save**.
    While testing, players sign in with an email and password, so Supabase never needs to send an email.
+5. Same page (**Authentication** → **Sign In / Providers**), in the settings above the provider list: turn **on**
+   "Allow anonymous sign-ins" and click **Save changes**. This is what lets people tap **Play now** without an account.
 
 **Later, before the beta:** switch to 6-digit email codes (the plan in CLAUDE.md). That needs a custom email sender
 (SMTP, for example a free Resend account), because Supabase only lets you edit its email templates once custom SMTP is on.
@@ -81,7 +83,7 @@ npx testflight       # builds in the cloud and uploads to TestFlight
 ## Layout
 
 ```
-src/app/          screens (Expo Router): sign-in, profile, index (home), question, reveal
+src/app/          screens (Expo Router): welcome (Play now), sign-in, profile, account (guest adds email), index (home), question, reveal
 src/components/   button, text field, slider, timer ring, logo, screen wrapper
 src/lib/          Supabase client + API wrappers, pure logic + tests (scoring, ranking)
 src/state/        sign-in state, today's round
@@ -91,6 +93,8 @@ src/theme.ts      colors, fonts, spacing
 
 ## Testing tips
 
+- **Play as a guest again:** guests have no sign-out button, so delete and reinstall Expo Go's copy of the app, or
+  sign in to an account and then sign out (that lands on the sign-in screen; tap "Play without an account").
 - **Two accounts:** sign out (top right on the home screen), tap "New here? Create an account" and use another email.
   It doesn't need to be a real inbox while "Confirm email" is off (for example `player2@example.com`).
 - **Play again today (testing only):** in the SQL Editor run `delete from public.attempts where game_date = public.game_today();`

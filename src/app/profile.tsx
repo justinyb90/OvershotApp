@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { CheckBox } from '@/components/check-box';
 import { Message } from '@/components/message';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { api } from '@/lib/api';
 import { useAuth } from '@/state/auth';
-import { colors, fonts, minTouch, radius } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 /** First sign-in: pick the name friends will see, and confirm 13+ (CLAUDE.md section 1, rule 7). */
 export default function Profile() {
@@ -52,16 +53,7 @@ export default function Profile() {
             autoComplete="name"
             maxLength={30}
           />
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: over13 }}
-            onPress={() => setOver13((v) => !v)}
-            style={styles.check}>
-            <View style={[styles.box, over13 && styles.boxOn]}>
-              {over13 && <Text style={styles.tick}>✓</Text>}
-            </View>
-            <Text style={styles.checkText}>I’m 13 or older</Text>
-          </Pressable>
+          <CheckBox checked={over13} onChange={setOver13} label="I’m 13 or older" />
           <Button label={busy ? 'Saving…' : 'Continue'} onPress={save} disabled={!canSave} />
           {error && <Message tone="warn">{error}</Message>}
           <Pressable accessibilityRole="button" onPress={signOut} style={styles.link}>
@@ -79,20 +71,6 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.displayBold, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, color: colors.text },
   sub: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: colors.muted },
   form: { gap: 14 },
-  check: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: minTouch },
-  box: {
-    width: 26,
-    height: 26,
-    borderRadius: radius.sm,
-    borderWidth: 2,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  tick: { fontFamily: fonts.bodyHeavy, fontSize: 16, color: colors.onPrimary },
-  checkText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.text },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   linkText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.muted, textDecorationLine: 'underline' },
 });

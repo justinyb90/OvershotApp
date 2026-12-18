@@ -31,16 +31,24 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
-      <RoundProvider>
-        <StatusBar style="light" />
-        <Routes />
-      </RoundProvider>
+      <StatusBar style="light" />
+      <PerPlayer />
     </AuthProvider>
   );
 }
 
+/** A fresh round and navigation stack for each player, so switching from a guest to an account never mixes them. */
+function PerPlayer() {
+  const { session } = useAuth();
+  return (
+    <RoundProvider key={session?.user.id ?? 'signed-out'}>
+      <Routes />
+    </RoundProvider>
+  );
+}
+
 function Routes() {
-  const { session, displayName } = useAuth();
+  const { session, isGuest, displayName, showSignIn } = useAuth();
   const checking = session === undefined || (session !== null && displayName === undefined);
 
   useEffect(() => {
@@ -59,17 +67,26 @@ function Routes() {
         contentStyle: { backgroundColor: colors.background },
         animation: 'fade',
       }}>
-      <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="sign-in" />
-      </Stack.Protected>
-      <Stack.Protected guard={signedIn && !hasProfile}>
-        <Stack.Screen name="profile" />
-      </Stack.Protected>
+      {/* The first screen whose guard passes is where each player lands, so home comes first. */}
       <Stack.Protected guard={hasProfile}>
         <Stack.Screen name="index" />
         {/* No swipe-back mid-question or from the reveal: one honest attempt. */}
         <Stack.Screen name="question" options={{ gestureEnabled: false }} />
         <Stack.Screen name="reveal" options={{ gestureEnabled: false }} />
+        {/* Guests add an email here. Stays reachable while the email links, then shows "You're all set". */}
+        <Stack.Screen name="account" />
+      </Stack.Protected>
+      {/* Signed out: "Play now" (no account needed), or sign in. Only one is open at a time, so the app always
+          lands on the right one. */}
+      <Stack.Protected guard={!signedIn && !showSignIn}>
+        <Stack.Screen name="welcome" />
+      </Stack.Protected>
+      {/* Guests can also sign in to an existing account, from the account screen. */}
+      <Stack.Protected guard={(!signedIn && showSignIn) || (hasProfile && isGuest)}>
+        <Stack.Screen name="sign-in" />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && !hasProfile}>
+        <Stack.Screen name="profile" />
       </Stack.Protected>
     </Stack>
   );

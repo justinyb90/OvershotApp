@@ -14,7 +14,7 @@ import { useRound } from '@/state/round';
 import { colors, fonts, radius, shadow } from '@/theme';
 
 export default function Home() {
-  const { displayName, signOut } = useAuth();
+  const { displayName, isGuest, signOut } = useAuth();
   const round = useRound();
   const [today, setToday] = useState<Today | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -83,13 +83,18 @@ export default function Home() {
     <Screen>
       <View style={styles.header}>
         <Logo />
-        <Pressable accessibilityRole="button" onPress={onSignOut} hitSlop={8} style={styles.signOut}>
-          <Text style={styles.signOutText}>Sign out</Text>
+        {/* Signing a guest out would lose their streak, so guests get the account screen instead. */}
+        <Pressable
+          accessibilityRole="button"
+          onPress={isGuest ? () => router.push('/account') : onSignOut}
+          hitSlop={8}
+          style={styles.signOut}>
+          <Text style={styles.signOutText}>{isGuest ? 'Save progress' : 'Sign out'}</Text>
         </Pressable>
       </View>
 
       <View style={styles.hero}>
-        {displayName ? <Text style={styles.hi}>Hi, {displayName}</Text> : null}
+        {displayName && !isGuest ? <Text style={styles.hi}>Hi, {displayName}</Text> : null}
         <Text style={styles.tagline} accessibilityRole="header">
           {TAGLINE.setup}
           {'\n'}
@@ -122,6 +127,9 @@ export default function Home() {
           <View style={styles.cta}>
             <Button label={busy ? 'Loading…' : 'See today’s result'} onPress={seeResult} disabled={busy} />
             {error && <Message tone="warn">{error}</Message>}
+            {isGuest && (
+              <Button label="Keep your streak: add your email" variant="secondary" onPress={() => router.push('/account')} />
+            )}
           </View>
         </>
       ) : today.question_number === null ? (
