@@ -53,6 +53,21 @@ Your phone and computer must be on the same Wi-Fi. If it can't connect, run `npx
 
 To see it in a browser instead: `npx expo start --web`.
 
+## TestFlight build (EAS)
+
+Bundle ID `com.justinyb90.overshot` (permanent). `eas.json` already holds the public Supabase settings, so nothing from `.env`
+needs uploading. Build numbers are tracked by EAS and go up by one on each production build.
+
+```powershell
+npm i -g eas-cli
+eas login            # Expo account justinyb90
+eas init             # first time only: links this folder to an Expo project
+npx testflight       # builds in the cloud and uploads to TestFlight
+```
+
+`npx testflight` asks for your Apple ID and creates the signing certificates the first time. After the build finishes
+(15 to 30 minutes plus Apple's processing), add yourself as an internal tester in App Store Connect > TestFlight.
+
 ## Scripts
 
 | Command | What it does |
