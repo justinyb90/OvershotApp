@@ -1,62 +1,69 @@
-// Stage 1: in-memory state for one offline round. Replaced by server-backed attempts in stage 2.
-import { createContext, useContext, useState, type ReactNode } from 'react';
+// Today's round. The server owns the clock and the score: the app starts an attempt, shows the question,
+// counts down from the server's start time, and sends the guess. The answer only arrives with the reveal.
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
-import { sampleQuestion, type Question } from '@/lib/sample-question';
-import { ANSWER_WINDOW_SECONDS, scoreAttempt, type ScoreResult } from '@/lib/scoring';
-
-export type RoundResult =
-  | { status: 'answered'; guess: number; seconds: number; score: ScoreResult }
-  | { status: 'timed_out'; seconds: number };
+import { api, type Reveal, type StartedAttempt } from '@/lib/api';
+import { localDeadline } from '@/lib/standing';
 
 type Round = {
-  question: Question | null;
-  startedAt: number | null;
-  result: RoundResult | null;
-  start: () => void;
-  lock: (guess: number) => void;
-  timeOut: () => void;
+  attempt: StartedAttempt | null;
+  /** When the answer window ends, in this phone's clock (ms). */
+  deadline: number | null;
+  reveal: Reveal | null;
+  /** Calls start_attempt(). Throws GameError (e.g. already_played). */
+  start: () => Promise<void>;
+  /** Calls lock_attempt(). guess = null when the clock ran out. */
+  lock: (guess: number | null) => Promise<Reveal>;
+  /** Loads today's finished result (for coming back to the app later). */
+  loadReveal: () => Promise<void>;
   reset: () => void;
 };
 
 const RoundContext = createContext<Round | null>(null);
 
 export function RoundProvider({ children }: { children: ReactNode }) {
-  const [question, setQuestion] = useState<Question | null>(null);
-  const [startedAt, setStartedAt] = useState<number | null>(null);
-  const [result, setResult] = useState<RoundResult | null>(null);
+  const [attempt, setAttempt] = useState<StartedAttempt | null>(null);
+  const [deadline, setDeadline] = useState<number | null>(null);
+  const [reveal, setReveal] = useState<Reveal | null>(null);
 
-  const value: Round = {
-    question,
-    startedAt,
-    result,
-    start: () => {
-      // The question is only handed to the screen once "I'm ready" is tapped.
-      setQuestion(sampleQuestion);
-      setStartedAt(Date.now());
-      setResult(null);
-    },
-    lock: (guess) => {
-      // Only the first locked answer counts.
-      if (!question || startedAt === null || result) return;
-      const seconds = (Date.now() - startedAt) / 1000;
-      setResult({
-        status: 'answered',
-        guess,
-        seconds,
-        score: scoreAttempt({ guess, actual: question.answer, seconds, min: question.min, max: question.max }),
-      });
-    },
-    timeOut: () => {
-      if (result) return;
-      setResult({ status: 'timed_out', seconds: ANSWER_WINDOW_SECONDS });
-    },
-    reset: () => {
-      setQuestion(null);
-      setStartedAt(null);
-      setResult(null);
-    },
-  };
+  const start = useCallback(async () => {
+    setReveal(null);
+    const a = await api.startAttempt();
+    setDeadline(
+      localDeadline({
+        startedAt: a.started_at,
+        serverNow: a.server_now,
+        receivedAt: Date.now(),
+        windowSeconds: a.answer_window_seconds,
+      }),
+    );
+    setAttempt(a);
+  }, []);
 
+  const lock = useCallback(
+    async (guess: number | null) => {
+      if (!attempt) throw new Error('No attempt in progress');
+      const r = await api.lockAttempt(attempt.attempt_id, guess);
+      setReveal(r);
+      return r;
+    },
+    [attempt],
+  );
+
+  const loadReveal = useCallback(async () => {
+    setReveal(await api.getReveal());
+  }, []);
+
+  const reset = useCallback(() => {
+    setAttempt(null);
+    setDeadline(null);
+    setReveal(null);
+  }, []);
+
+  const value = useMemo(
+    () => ({ attempt, deadline, reveal, start, lock, loadReveal, reset }),
+    [attempt, deadline, reveal, start, lock, loadReveal, reset],
+  );
   return <RoundContext.Provider value={value}>{children}</RoundContext.Provider>;
 }
 

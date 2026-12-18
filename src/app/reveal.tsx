@@ -5,37 +5,43 @@ import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
 import { reactionFor } from '@/lib/reaction';
 import { formatPoints, formatSeconds } from '@/lib/scoring';
+import { standingFor } from '@/lib/standing';
 import { useRound } from '@/state/round';
 import { colors, fonts, radius, shadow } from '@/theme';
 
 export default function Reveal() {
   const round = useRound();
-  const { question, result } = round;
-  if (!question || !result) return <Redirect href="/" />;
+  const { reveal } = round;
+  if (!reveal) return <Redirect href="/" />;
 
+  const { question } = reveal;
   const range = question.max - question.min;
   const pct = (n: number) => `${((n - question.min) / range) * 100}%` as const;
-  const answered = result.status === 'answered';
-  const reaction = reactionFor(answered ? (result.score.offBy * 100) / range : null);
+  const answered = reveal.status === 'answered' && reveal.guess !== null;
+  const guess = reveal.guess ?? 0;
+  const offBy = Math.abs(guess - question.answer);
+  const direction = guess > question.answer ? 'over' : guess < question.answer ? 'under' : 'exact';
+  const reaction = reactionFor(answered ? (offBy * 100) / range : null);
+  const standing = standingFor(reveal);
 
   const headline = !answered ? (
     <>
       The clock ran out, so today counts as a <Text style={{ color: colors.primary }}>miss</Text>.
     </>
-  ) : result.score.direction === 'exact' ? (
+  ) : direction === 'exact' ? (
     <>
       You hit the <Text style={{ color: colors.answer }}>exact number</Text>.
     </>
   ) : (
     <>
-      You {result.score.direction === 'over' ? 'overshot' : 'undershot'} by{' '}
+      You {direction === 'over' ? 'overshot' : 'undershot'} by{' '}
       <Text style={{ color: colors.primary }}>
-        {formatPoints(result.score.offBy)} {result.score.offBy === 1 ? 'point.' : 'points.'}
+        {formatPoints(offBy)} {offBy === 1 ? 'point.' : 'points.'}
       </Text>
     </>
   );
 
-  const playAgain = () => {
+  const done = () => {
     round.reset();
     // Pop back to the existing home screen instead of stacking a second one.
     if (router.canDismiss()) router.dismissAll();
@@ -56,6 +62,7 @@ export default function Reveal() {
       </Text>
 
       <View style={styles.card}>
+        <Text style={styles.questionText}>{question.text}</Text>
         <View style={styles.row}>
           <View style={[styles.chip, { backgroundColor: colors.answerSoft }]}>
             <Text style={styles.chipLabel}>Real number</Text>
@@ -67,13 +74,13 @@ export default function Reveal() {
           <View style={[styles.chip, { backgroundColor: colors.primarySoft }]}>
             <Text style={styles.chipLabel}>Your guess</Text>
             <Text style={[styles.num, { color: answered ? colors.primary : colors.muted }]}>
-              {answered ? `${result.guess}${question.unit}` : '❌'}
+              {answered ? `${formatPoints(guess)}${question.unit}` : '❌'}
             </Text>
           </View>
         </View>
         <View style={styles.track}>
           <View style={[styles.actualFill, { width: pct(question.answer) }]} />
-          {answered && <View style={[styles.guessMark, { left: pct(result.guess) }]} />}
+          {answered && <View style={[styles.guessMark, { left: pct(guess) }]} />}
         </View>
         <View style={styles.scale}>
           <Text style={styles.scaleText}>
@@ -88,23 +95,23 @@ export default function Reveal() {
       </View>
 
       <View style={styles.stats}>
-        <Stat label="Score" value={answered ? `${result.score.score}` : '0'} />
-        <Stat label="Speed" value={answered ? formatSeconds(result.seconds) : '–'} />
-        <Stat label="Bonus" value={answered ? `+${result.score.bonus}` : '–'} />
+        <Stat label="Score" value={`${reveal.score}`} />
+        <Stat label="Speed" value={answered && reveal.seconds !== null ? formatSeconds(reveal.seconds) : '–'} />
+        <Stat label={standing?.label ?? 'Rank'} value={standing?.value ?? '–'} />
       </View>
 
       <Pressable
         accessibilityRole="link"
-        onPress={() => Linking.openURL(question.sourceUrl)}
+        onPress={() => Linking.openURL(question.source_url)}
         style={{ minHeight: 44, justifyContent: 'center' }}>
         <Text style={styles.source}>
-          Source: {question.sourceName}, {question.dataYear}. <Text style={styles.sourceLink}>View source</Text>
+          Source: {question.source_name}, {question.data_year}. <Text style={styles.sourceLink}>View source</Text>
         </Text>
       </Pressable>
 
       <View style={{ marginTop: 'auto', gap: 10 }}>
-        <Button label="Play again" variant="secondary" onPress={playAgain} />
-        <Text style={styles.note}>Test build: replays are only here until daily questions arrive.</Text>
+        <Button label="Done" variant="secondary" onPress={done} />
+        <Text style={styles.note}>Come back tomorrow for the next question.</Text>
       </View>
     </Screen>
   );
@@ -124,6 +131,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.muted },
   pill: { backgroundColor: colors.primarySoft, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
   pillText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.primaryDeep },
+  questionText: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 21, color: colors.muted },
   headline: { fontFamily: fonts.displayBold, fontSize: 30, lineHeight: 36, letterSpacing: -0.6, color: colors.text },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 14, ...shadow },
   row: { flexDirection: 'row', gap: 10 },
@@ -148,7 +156,7 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: 10 },
   stat: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: 12, alignItems: 'center' },
   statValue: { fontFamily: fonts.displayBold, fontSize: 22, letterSpacing: -0.4, color: colors.text },
-  statLabel: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
+  statLabel: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: 'center' },
   source: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.muted },
   sourceLink: { fontFamily: fonts.bodyBold, color: colors.primary, textDecorationLine: 'underline' },
   note: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: 'center' },

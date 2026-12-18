@@ -9,6 +9,30 @@ visual references are in [`mockups/`](mockups/) and the first questions in [`que
 
 - **Stage 0 (setup):** Expo app, theme (`src/theme.ts`), Plus Jakarta Sans font, ESLint, Jest.
 - **Stage 1 (offline round):** Home → I'm ready → 15 s timer + slider → Lock it in → reveal with score. One hard-coded question.
+- **Stage 2 (accounts + daily question):** email + password sign-in for testing (6-digit email codes ready for later), display name + 13+ check, today's question from
+  Supabase, server-side timing and scoring, rank among today's players. One play per day, enforced by the database.
+
+## Supabase setup (once)
+
+The database code lives in [`supabase/`](supabase/): `migrations/` (tables, access rules, game functions) and `seed.sql`
+(the 13 batch-1 questions, one per day starting the day you run it).
+
+1. Open your project at [supabase.com/dashboard](https://supabase.com/dashboard), then **SQL Editor** → **New query**.
+2. Paste the whole of `supabase/migrations/20261214000000_stage2_schema.sql` and click **Run**. Expect "Success. No rows returned".
+3. **New query** again, paste `supabase/seed.sql`, **Run**.
+4. **Authentication** → **Sign In / Providers** → **Email**. Turn **off** "Confirm email" and click **Save**.
+   While testing, players sign in with an email and password, so Supabase never needs to send an email.
+
+**Later, before the beta:** switch to 6-digit email codes (the plan in CLAUDE.md). That needs a custom email sender
+(SMTP, for example a free Resend account), because Supabase only lets you edit its email templates once custom SMTP is on.
+Then put `{{ .Token }}` in the **Magic link** and **Confirm sign up** templates, turn "Confirm email" back on, and set
+`EXPO_PUBLIC_SIGN_IN_METHOD=code` in `.env`.
+
+## App settings (.env)
+
+The app reads the Supabase URL and publishable key from a `.env` file, which git ignores.
+Create it by copying the example: `copy .env.example .env` (Windows) or `cp .env.example .env` (Mac/Linux).
+Never put the service_role/secret key or the database password in the app.
 
 ## Try it on your phone (Expo Go)
 
@@ -20,6 +44,7 @@ Expo Go may ask you to sign in with a free Expo account.
 git clone https://github.com/justinyb90/OvershotApp.git
 cd OvershotApp
 npm install
+copy .env.example .env
 npx expo start
 ```
 
@@ -33,16 +58,25 @@ To see it in a browser instead: `npx expo start --web`.
 | Command | What it does |
 |---|---|
 | `npm start` | Start the Expo dev server |
-| `npm test` | Unit tests (scoring) |
+| `npm test` | Unit tests (scoring, ranking) |
+| `scripts/test-sql.sh` | Database tests on a local Postgres (developers only) |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | ESLint |
 
 ## Layout
 
 ```
-src/app/          screens (Expo Router): index (home), question, reveal
-src/components/   button, slider, timer ring, logo, screen wrapper
-src/lib/          pure logic + tests (scoring), stage 1 sample question
-src/state/        in-memory round state (replaced by Supabase in stage 2)
+src/app/          screens (Expo Router): sign-in, profile, index (home), question, reveal
+src/components/   button, text field, slider, timer ring, logo, screen wrapper
+src/lib/          Supabase client + API wrappers, pure logic + tests (scoring, ranking)
+src/state/        sign-in state, today's round
+supabase/         database schema + game functions, seed questions, SQL tests
 src/theme.ts      colors, fonts, spacing
 ```
+
+## Testing tips
+
+- **Two accounts:** sign out (top right on the home screen), tap "New here? Create an account" and use another email.
+  It doesn't need to be a real inbox while "Confirm email" is off (for example `player2@example.com`).
+- **Play again today (testing only):** in the SQL Editor run `delete from public.attempts where game_date = public.game_today();`
+  This clears today's plays for everyone.

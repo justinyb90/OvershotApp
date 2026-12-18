@@ -64,7 +64,7 @@ log the data now so it can be added).
   `react-native-view-shot` + `expo-sharing` (share card), `expo-haptics`, `expo-font` (Plus Jakarta Sans).
   Check each library's current docs before installing.
 - **Tests:** Jest for pure logic (scoring, streaks, dates). SQL tests for RPCs where practical.
-- **Secrets:** only the Supabase anon key goes in the app (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` in a git-ignored `.env`).
+- **Secrets:** only the Supabase anon key goes in the app (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in a git-ignored `.env`; Supabase now calls the anon key the "publishable" key).
   The service_role key never goes in the app or the repo.
 
 ---
@@ -86,6 +86,7 @@ log the data now so it can be added).
    Rendered as an image for Messages, Instagram and so on. Forfeited day shows ❌. **[GUESS]** Never show the real number (spoiler).
 6. **[GUESS] Onboarding:** 3 short cards (how it works, scoring, stay-in-the-app rule), skippable.
 7. **[GUESS] Sign in:** email 6-digit code (Supabase OTP), then display name. Confirm 13+. No social login in v1.
+   While testing (until custom SMTP is set up) the app uses email + password with "Confirm email" off; `EXPO_PUBLIC_SIGN_IN_METHOD=code` switches to codes.
 8. **[GUESS] Settings:** reminder time, sign out, delete account (Apple requires in-app account deletion), privacy policy and terms links.
 
 ---
@@ -248,8 +249,8 @@ A daily Supabase cron job at the drop time publishes the day's question (`publis
 - Target about **90 questions (3 months)** before launch.
 - **[GUESS]** Load the bank from `content/questions.csv` with a local script using the service key; schedule at least 14 days ahead;
   show a friendly "No question today" state if a date is missing; never run two questions on the same topic in a row.
-- Known fixes in batch 1: #8 (Muslim share) uses a 2017 estimate and needs a newer source;
-  use one source for the foreign-born share (Pew, 15.4%) instead of the mockup's 14%.
+- Known fixes in batch 1: #8 (Muslim share) now uses Pew's 2023-24 Religious Landscape Study (about 1% of adults);
+  the foreign-born share uses one source (Pew, 15.4%) instead of the mockup's 14%.
 - Keep wording neutral, with the same verb style for every topic. #13 is a "guess what the public thinks" question and could become its own category.
 
 ---
