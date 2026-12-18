@@ -1,12 +1,12 @@
 # Overshot follow-up questions: content plan (Dec 18, 2026)
 
-From v1.1 (after the TestFlight beta), every daily question gets **2 follow-up questions on the same topic**.
+Before the TestFlight beta (Justin, Dec 18), every daily question gets **2 follow-up questions on the same topic**.
 The game rules are in `CLAUDE.md` section 4a. This file covers what to write and how.
 
 ## How much to write
 - The bank has 29 main questions now, so it needs **58 follow-ups** to cover them.
 - The launch target of 90 days means 90 main + **180 follow-ups**.
-- Writing can start during the beta, so content is ready when the feature ships.
+- Follow-ups ship before the beta, so the scheduled days need theirs by then. Write them while stages 3-5 are built.
   Suggested pace: follow-ups for the first 14 scheduled days first, then 2 weeks ahead of the schedule, like main questions.
 
 ## What makes a good follow-up
