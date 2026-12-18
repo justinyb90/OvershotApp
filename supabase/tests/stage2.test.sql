@@ -124,12 +124,12 @@ do $$ begin assert public.get_today()->>'attempt_status' = 'timed_out'; end $$;
 reset role;
 do $$ declare n int; d int; h int; begin
   select count(*), count(distinct publish_date), max(publish_date) - min(publish_date) + 1
-    into n, d, h from public.questions where not is_backup;
+    into n, d, h from public.questions where not is_backup and position = 0;
   assert n = 29 and d = 29 and h = 29, format('%s questions, %s dates, %s-day span', n, d, h);
   assert (select count(*) from public.questions where number > 13 and hook is not null) = 16;
 end $$;
 \i supabase/seed.sql
-do $$ begin assert (select count(*) from public.questions) = 29; end $$;
+do $$ begin assert (select count(*) from public.questions) = 29 + 58; end $$;
 
 -- Anonymous callers can't call anything.
 reset role;
@@ -138,3 +138,4 @@ select pg_temp.expect_error('select public.get_today()', 'permission denied');
 reset role;
 
 \echo 'stage2 SQL tests passed'
+\i supabase/tests/followups.test.sql

@@ -1,10 +1,13 @@
 import { Redirect, router } from 'expo-router';
+import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { Message } from '@/components/message';
 import { Screen } from '@/components/screen';
+import { followupsLeft, moreLabel, nextFollowup } from '@/lib/day';
 import { reactionFor } from '@/lib/reaction';
-import { formatPoints, formatSeconds } from '@/lib/scoring';
+import { formatMultiplier, formatPoints, formatSeconds } from '@/lib/scoring';
 import { standingFor } from '@/lib/standing';
 import { useRound } from '@/state/round';
 import { colors, fonts, radius, shadow } from '@/theme';
@@ -12,6 +15,8 @@ import { colors, fonts, radius, shadow } from '@/theme';
 export default function Reveal() {
   const round = useRound();
   const { reveal } = round;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   if (!reveal) return <Redirect href="/" />;
 
   const { question } = reveal;
@@ -24,10 +29,21 @@ export default function Reveal() {
   const reaction = reactionFor(answered ? (offBy * 100) / range : null);
   const standing = standingFor(reveal);
 
+  const followup = reveal.position > 0;
+  const { day } = reveal;
+  const next = nextFollowup(day);
+  const left = followupsLeft(day);
+
   const headline = !answered ? (
-    <>
-      The clock ran out, so today counts as a <Text style={{ color: colors.primary }}>miss</Text>.
-    </>
+    followup ? (
+      <>
+        The clock ran out, so this follow-up scores <Text style={{ color: colors.primary }}>0</Text>.
+      </>
+    ) : (
+      <>
+        The clock ran out, so today counts as a <Text style={{ color: colors.primary }}>miss</Text>.
+      </>
+    )
   ) : direction === 'exact' ? (
     <>
       You hit the <Text style={{ color: colors.answer }}>exact number</Text>.
@@ -48,10 +64,26 @@ export default function Reveal() {
     else router.replace('/');
   };
 
+  // Tapping "Keep going" / "Next" is the follow-up's "I'm ready": the server starts its clock now.
+  const keepGoing = async () => {
+    if (next === null) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await round.startFollowup(next);
+      router.replace('/question');
+    } catch {
+      setBusy(false);
+      setError('Couldn’t start the follow-up. Check your connection and try again.');
+    }
+  };
+
   return (
     <Screen style={{ gap: 16 }}>
       <View style={styles.top}>
-        <Text style={styles.eyebrow}>Question #{question.number}</Text>
+        <Text style={styles.eyebrow}>
+          {followup ? `Follow-up ${reveal.position} of ${day.followup_count}` : `Question #${question.number}`}
+        </Text>
         <View style={[styles.pill, reaction.tone === 'close' && { backgroundColor: colors.answerSoft }]}>
           <Text style={[styles.pillText, reaction.tone === 'close' && { color: colors.answer }]}>{reaction.label}</Text>
         </View>
@@ -97,9 +129,19 @@ export default function Reveal() {
       {question.hook ? <Text style={styles.hook}>{question.hook}</Text> : null}
 
       <View style={styles.stats}>
-        <Stat label="Score" value={`${reveal.score}`} />
-        <Stat label="Speed" value={answered && reveal.seconds !== null ? formatSeconds(reveal.seconds) : '–'} />
-        <Stat label={standing?.label ?? 'Rank'} value={standing?.value ?? '–'} />
+        {followup ? (
+          <>
+            <Stat label="Points" value={`${reveal.points ?? 0}`} />
+            <Stat label="Speed" value={answered && reveal.seconds !== null ? formatSeconds(reveal.seconds) : '–'} />
+            <Stat label="Multiplier" value={formatMultiplier(reveal.multiplier ?? 1)} />
+          </>
+        ) : (
+          <>
+            <Stat label="Score" value={`${reveal.score}`} />
+            <Stat label="Speed" value={answered && reveal.seconds !== null ? formatSeconds(reveal.seconds) : '–'} />
+            <Stat label={standing?.label ?? 'Rank'} value={standing?.value ?? '–'} />
+          </>
+        )}
       </View>
 
       <Pressable
@@ -111,9 +153,42 @@ export default function Reveal() {
         </Text>
       </Pressable>
 
+      {next !== null ? (
+        <View style={styles.more}>
+          <Text style={styles.moreTitle}>{followup ? 'One more on this topic' : moreLabel(left)}</Text>
+          <Text style={styles.moreNote}>
+            {day.multiplier > 1 ? (
+              <>
+                Your closeness earned <Text style={{ color: colors.answer }}>{formatMultiplier(day.multiplier)}</Text> on the
+                follow-ups.
+              </>
+            ) : (
+              'Get close on the main question and your follow-ups count for more. Today they count at 1x.'
+            )}
+          </Text>
+        </View>
+      ) : day.followup_count > 0 && followup ? (
+        <View style={styles.more}>
+          <Text style={styles.moreTitle}>Day total: {day.day_total} points</Text>
+          <Text style={styles.moreNote}>
+            Main question {day.main_score} + follow-ups {day.followup_points}.
+          </Text>
+        </View>
+      ) : null}
+
       <View style={{ marginTop: 'auto', gap: 10 }}>
-        <Button label="Done" variant="secondary" onPress={done} />
-        <Text style={styles.note}>Come back tomorrow for the next question.</Text>
+        {next !== null ? (
+          <>
+            <Button label={busy ? 'Starting…' : followup ? 'Next' : 'Keep going'} onPress={keepGoing} disabled={busy} />
+            {error ? <Message tone="warn">{error}</Message> : <Text style={styles.note}>15 seconds. Stay in the app.</Text>}
+            <Button label="Done for now" variant="secondary" onPress={done} />
+          </>
+        ) : (
+          <>
+            <Button label="Done" variant="secondary" onPress={done} />
+            <Text style={styles.note}>Come back tomorrow for the next question.</Text>
+          </>
+        )}
       </View>
     </Screen>
   );
@@ -162,5 +237,8 @@ const styles = StyleSheet.create({
   hook: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 21, color: colors.text },
   source: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.muted },
   sourceLink: { fontFamily: fonts.bodyBold, color: colors.primary, textDecorationLine: 'underline' },
+  more: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 16, gap: 4 },
+  moreTitle: { fontFamily: fonts.displayBold, fontSize: 20, letterSpacing: -0.3, color: colors.text },
+  moreNote: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.muted },
   note: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: 'center' },
 });

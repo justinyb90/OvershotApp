@@ -146,3 +146,72 @@ from (values
       'About 1 in 20, far below the peak of the late 2010s.')
 ) as v(number, text, answer, source_name, source_url, data_year, topic, hook)
 on conflict (number) do nothing;
+
+-- Follow-ups (stage 6): two per question, played after it (question-bank.md, "Follow-ups for questions 1 to 29").
+-- They hang off the main question by number and share its topic. Needs 20261220000000_follow_ups.sql.
+-- approved = true is for testing only, like the main questions above.
+insert into public.questions
+  (parent_id, position, text, answer, unit, min, max, source_name, source_url, data_year, topic, approved, published)
+select p.id, v.position, v.text, v.answer, '%', 0, 100, v.source_name, v.source_url, v.data_year, p.topic, true, true
+from (values
+  (1, 1, 'What share of U.S. households headed by someone under 35 own their home?', 37.5, 'U.S. Census Bureau (HVS)', 'https://www.census.gov/housing/hvs/files/qtr325/Q325press.pdf', 'Q3 2025'),
+  (1, 2, 'What share of U.S. households headed by someone 65 or older own their home?', 77.9, 'U.S. Census Bureau (HVS)', 'https://www.census.gov/housing/hvs/files/qtr325/Q325press.pdf', 'Q3 2025'),
+  (2, 1, 'What share of U.S. adults say they use Reddit?', 26, 'Pew Research Center', 'https://www.pewresearch.org/internet/2025/11/20/americans-social-media-use-2025/', '2025'),
+  (2, 2, 'What share of U.S. adults ages 18 to 29 say they use Instagram?', 80, 'Pew Research Center', 'https://www.pewresearch.org/internet/2025/11/20/americans-social-media-use-2025/', '2025'),
+  (3, 1, 'What share of U.S. adults currently use e-cigarettes?', 7.0, 'CDC NCHS', 'https://www.cdc.gov/nchs/data/hestat/hestat115.htm', '2024'),
+  (3, 2, 'What share of U.S. adults ages 18 to 24 smoke cigarettes?', 3.4, 'CDC NCHS', 'https://www.cdc.gov/nchs/data/hestat/hestat115.htm', '2024'),
+  (4, 1, 'What share of U.S. electricity comes from wind?', 11, 'U.S. Energy Information Administration', 'https://www.eia.gov/energyexplained/electricity/electricity-in-the-us.php', '2025'),
+  (4, 2, 'In 1990, what share of U.S. electricity came from renewables?', 12, 'U.S. Energy Information Administration', 'https://www.eia.gov/energyexplained/electricity/electricity-in-the-us.php', '1990'),
+  (5, 1, 'What share of U.S. households had a dog in 1996?', 31.6, 'AVMA', 'https://www.avma.org/news/pet-population-continues-increase-while-pet-spending-declines', '1996'),
+  (5, 2, 'What share of U.S. dog owners took their dog to the vet in the past year?', 74.2, 'AVMA', 'https://www.avma.org/news/pet-population-continues-increase-while-pet-spending-declines', '2024'),
+  (6, 1, 'What share of U.S. births are by cesarean section?', 32.4, 'CDC NCHS', 'https://www.cdc.gov/nchs/products/databriefs/db571.htm', '2025'),
+  (6, 2, 'What share of births to mothers 40 and older are by cesarean section?', 48.0, 'CDC NCHS', 'https://www.cdc.gov/nchs/products/databriefs/db571.htm', '2025'),
+  (7, 1, 'Of every dollar Americans spend on food, what share ends up with farmers?', 12.6, 'USDA ERS Food Dollar', 'https://ers.usda.gov/data-products/food-dollar/summary-findings', '2025'),
+  (7, 2, 'Of every dollar Americans spend on food, what share pays for wages and benefits of workers along the way?', 51.9, 'USDA ERS Food Dollar', 'https://ers.usda.gov/data-products/food-dollar/summary-findings', '2025'),
+  (8, 1, 'On days they work, what share of U.S. workers do some or all of their work at home?', 35, 'BLS American Time Use Survey', 'https://www.bls.gov/news.release/atus.nr0.htm', '2025'),
+  (8, 2, 'On days they work, what share of U.S. workers do some or all of their work at their workplace?', 70, 'BLS American Time Use Survey', 'https://www.bls.gov/news.release/atus.nr0.htm', '2025'),
+  (9, 1, 'What share of U.S. public high school students with disabilities graduate within four years?', 71, 'NCES', 'https://nces.ed.gov/programs/coe/indicator/coi/high-school-graduation-rates', '2021-22'),
+  (9, 2, 'West Virginia has the highest four-year graduation rate of any state. What is it?', 91, 'NCES', 'https://nces.ed.gov/programs/coe/indicator/coi/high-school-graduation-rates', '2021-22'),
+  (10, 1, 'In 1979, what share of hourly workers earned the federal minimum wage or less?', 13.4, 'BLS', 'https://www.bls.gov/opub/reports/minimum-wage/2024/home.htm', '1979'),
+  (10, 2, 'What share of hourly food preparation and serving workers earn the federal minimum wage or less?', 7.1, 'BLS', 'https://www.bls.gov/opub/reports/minimum-wage/2024/home.htm', '2024'),
+  (11, 1, 'What share of Americans live in Texas?', 9.3, 'U.S. Census Bureau', 'https://census.gov/newsroom/press-releases/2026/population-growth-slows.html', '2025'),
+  (11, 2, 'What share of U.S. states lost population from 2024 to 2025?', 10, 'U.S. Census Bureau', 'https://census.gov/newsroom/press-releases/2026/population-growth-slows.html', '2025'),
+  (12, 1, 'What share of U.S. households are married couples?', 47, 'U.S. Census Bureau', 'https://www.census.gov/newsroom/press-releases/2025/families-and-living-arrangements.html', '2025'),
+  (12, 2, 'What share of U.S. adults ages 18 to 24 live in their parents'' home?', 58, 'U.S. Census Bureau', 'https://www.census.gov/newsroom/press-releases/2025/families-and-living-arrangements.html', '2025'),
+  (13, 1, 'What share of U.S. adults 65 and older live in homes with no landline, only cell phones?', 57.9, 'CDC NCHS', 'https://stacks.cdc.gov/view/cdc/174608', 'July-Dec 2024'),
+  (13, 2, 'What share of U.S. children live in homes with no landline, only cell phones?', 86.9, 'CDC NCHS', 'https://stacks.cdc.gov/view/cdc/174608', 'July-Dec 2024'),
+  (14, 1, 'What share of young people ages 16 to 24 in the labor force were unemployed in July 2025?', 10.8, 'BLS', 'https://www.bls.gov/opub/ted/2025/unemployment-rate-for-youth-ages-16-to-24-was-10-8-percent-in-july-2025.htm', 'July 2025'),
+  (14, 2, 'What share of Americans 16 and older are in the labor force (working or looking for work)?', 63.0, 'U.S. Census Bureau QuickFacts', 'https://www.census.gov/quickfacts/fact/table/US/EDU685223', '2020-2024'),
+  (15, 1, 'What share of federal spending goes to Social Security?', 22.5, 'Congressional Budget Office', 'https://www.cbo.gov/system/files/2026-02/61882-Outlook-2026.pdf', 'FY2025'),
+  (15, 2, 'Federal debt held by the public equals what share of the U.S. economy (GDP)?', 99.4, 'Congressional Budget Office', 'https://www.cbo.gov/system/files/2026-02/61882-Outlook-2026.pdf', 'FY2025'),
+  (16, 1, 'What share of U.S. women ages 30 to 34 give birth in a given year?', 9.6, 'CDC NCHS', 'https://www.cdc.gov/nchs/products/databriefs/db571.htm', '2025'),
+  (16, 2, 'What share of U.S. mothers under 20 start prenatal care in the first trimester?', 58.4, 'CDC NCHS', 'https://www.cdc.gov/nchs/products/databriefs/db571.htm', '2025'),
+  (17, 1, 'What share of U.S. adults ages 18 to 34 say they drink alcohol?', 50, 'Gallup', 'https://news.gallup.com/poll/467507/record-low-say-drink-alcohol.aspx', '2025'),
+  (17, 2, 'Among U.S. adults who drink, what share say they drink beer most often?', 38, 'Gallup', 'https://news.gallup.com/poll/467507/record-low-say-drink-alcohol.aspx', '2025'),
+  (18, 1, 'What share of U.S. land is cropland?', 17, 'USDA ERS', 'https://www.ers.usda.gov/amber-waves/2024/december/ers-data-series-tracks-major-uses-of-u-s-land-with-a-focus-on-agriculture', '2017'),
+  (18, 2, 'What share of U.S. land is forest?', 28, 'USDA ERS', 'https://www.ers.usda.gov/amber-waves/2024/december/ers-data-series-tracks-major-uses-of-u-s-land-with-a-focus-on-agriculture', '2017'),
+  (19, 1, 'What share of U.S. adults meet the federal guideline for cardio exercise (150 minutes a week)?', 47.2, 'CDC NCHS', 'https://www.cdc.gov/nchs/products/databriefs/db555.htm', '2024'),
+  (19, 2, 'What share of U.S. adults 65 and older meet the federal guideline for cardio exercise?', 38.4, 'CDC NCHS', 'https://www.cdc.gov/nchs/products/databriefs/db555.htm', '2024'),
+  (20, 1, 'What share of government workers belong to a union?', 32.9, 'BLS', 'https://www.bls.gov/opub/ted/2026/union-membership-rate-10-0-percent-in-2025.htm', '2025'),
+  (20, 2, 'What share of private-sector workers belong to a union?', 5.9, 'BLS', 'https://www.bls.gov/opub/ted/2026/union-membership-rate-10-0-percent-in-2025.htm', '2025'),
+  (21, 1, 'What share of Americans are under 18?', 21.1, 'U.S. Census Bureau', 'https://www.census.gov/newsroom/press-releases/2026/vintage-2025-pop-estimates.html', '2025'),
+  (21, 2, 'In what share of U.S. states do people 65 and older outnumber children?', 34, 'Stateline, from Census data', 'https://stateline.org/2026/06/25/in-more-states-older-people-outnumber-children/', '2025'),
+  (22, 1, 'What share of U.S. electricity comes from natural gas?', 41, 'U.S. Energy Information Administration', 'https://www.eia.gov/energyexplained/electricity/electricity-in-the-us.php', '2025'),
+  (22, 2, 'What share of U.S. electricity comes from solar?', 7, 'U.S. Energy Information Administration', 'https://www.eia.gov/energyexplained/electricity/electricity-in-the-us.php', '2025'),
+  (23, 1, 'What share of U.S. adults say they ate less meat in the past year?', 23, 'Gallup', 'https://news.gallup.com/poll/282779/nearly-one-four-cut-back-eating-meat.aspx', '2019'),
+  (23, 2, 'Among people eating less meat, what share say health is a major reason?', 70, 'Gallup', 'https://news.gallup.com/poll/282779/nearly-one-four-cut-back-eating-meat.aspx', '2019'),
+  (24, 1, 'What share of U.S. children live below the official poverty line?', 13.4, 'U.S. Census Bureau', 'https://www.census.gov/newsroom/press-releases/2026/income-poverty-health-insurance-coverage.html', '2025'),
+  (24, 2, 'What share of Americans were covered by Medicaid at some point in the year?', 17.1, 'U.S. Census Bureau', 'https://www.census.gov/newsroom/press-releases/2026/income-poverty-health-insurance-coverage.html', '2025'),
+  (25, 1, 'What share of U.S. adults ages 30 to 49 have a tattoo?', 46, 'Pew Research Center', 'https://www.pewresearch.org/short-reads/2023/08/15/32-of-americans-have-a-tattoo-including-22-who-have-more-than-one/', '2023'),
+  (25, 2, 'Among U.S. adults with a tattoo, what share regret getting one?', 24, 'Pew Research Center', 'https://www.pewresearch.org/short-reads/2023/08/15/32-of-americans-have-a-tattoo-including-22-who-have-more-than-one/', '2023'),
+  (26, 1, 'What share of U.S. adults ages 40 to 59 have obesity?', 46.4, 'CDC NCHS', 'https://www.cdc.gov/nchs/products/databriefs/db508.htm', '2021-23'),
+  (26, 2, 'What share of U.S. children and teens (ages 2 to 19) have obesity?', 21.1, 'CDC NCHS', 'https://cdc.gov/nchs/blog/posts/2024/10/quickstats-prevalence-of-obesity-and-severe-obesity-among-persons-aged-2-19-years-united-states-1999-2000-through-2021-2023.html', '2021-23'),
+  (27, 1, 'What share of U.S. adults 25 and older finished high school?', 89.6, 'U.S. Census Bureau QuickFacts', 'https://www.census.gov/quickfacts/fact/table/US/EDU685223', '2020-2024'),
+  (27, 2, 'In 1970, what share of U.S. adults 25 and older had a bachelor''s degree or higher?', 11.0, 'NCES Digest, table 104.10', 'https://nces.ed.gov/programs/digest/d20/tables/dt20_104.10.asp', '1970'),
+  (28, 1, 'What share of Americans had health insurance through an employer at some point in the year?', 53.5, 'U.S. Census Bureau', 'https://www.census.gov/newsroom/press-releases/2026/income-poverty-health-insurance-coverage.html', '2025'),
+  (28, 2, 'What share of Americans were covered by Medicare at some point in the year?', 20.1, 'U.S. Census Bureau', 'https://www.census.gov/newsroom/press-releases/2026/income-poverty-health-insurance-coverage.html', '2025'),
+  (29, 1, 'In 2019, what share of U.S. high school students currently vaped?', 27.5, 'CDC', 'https://archive.cdc.gov/www_cdc_gov/media/releases/2019/1205-nyts-2019.html', '2019'),
+  (29, 2, 'What share of U.S. middle and high school students currently use nicotine pouches?', 1.7, 'FDA and CDC, NYTS', 'https://www.fda.gov/tobacco-products/ctp-newsroom/national-youth-tobacco-survey-fda-publishes-peer-reviewed-journal-article-releases-2025-findings', '2025')
+) as v(parent_number, position, text, answer, source_name, source_url, data_year)
+join public.questions p on p.number = v.parent_number and not p.is_backup and p.position = 0
+where not exists (select 1 from public.questions f where f.parent_id = p.id and f.position = v.position);
