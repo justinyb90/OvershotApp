@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "overshot",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#111318",
+    "backgroundColor": "#0B1730",
     "ios": {
       "bundleIdentifier": "com.justinyb90.overshot",
       "supportsTablet": false,
@@ -17,7 +17,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#111318",
+        "backgroundColor": "#0B1730",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -35,7 +35,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#111318",
+          "backgroundColor": "#0B1730",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 140
         }
