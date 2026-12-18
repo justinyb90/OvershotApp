@@ -66,39 +66,6 @@ for the age figure at approval; Gallup reports some breakdowns as 2024-25 combin
 
 Why it works: a then-vs-now angle plus a related number. The obvious follow-up (cats) is ruled out by the main hook, as above.
 
-## Angle ideas for the rest of the bank (to be sourced)
-
-| # | Main question | Follow-up angles to try |
-|---|---|---|
-| 1 | Homeownership | Rate for householders under 35; rate in 1965 |
-| 2 | YouTube use | Ages 18-29 using YouTube; share who use it daily (hook already gives Facebook/Instagram/TikTok, so not those) |
-| 3 | Adult smoking | Adult smoking rate in 1965; adults who use e-cigarettes |
-| 4 | Renewable electricity | Wind's share; solar's share |
-| 6 | Twin births | Triplet-or-more births per 100,000 (needs a non-% unit, or skip); twin rate in 1980 |
-| 7 | Food spending | Food share of income in 1960; share of food dollars spent eating out (hook gives 4.9 vs 4.8, so check) |
-| 8 | Remote work | Teleworkers with a bachelor's degree; telework rate in a specific industry |
-| 9 | High school graduation | Graduation rate in 2011-12 is in the hook, so use a state slice or students with disabilities |
-| 10 | Minimum wage | Share of minimum-wage workers under 25; share in restaurants and food service |
-| 11 | California population | Texas's share; share living in the 10 largest states |
-| 12 | Living alone | People 65+ who live alone; households that are married couples with kids |
-| 13 | Cell-phone-only homes | Adults 25-34 cell-only; children living in cell-only homes |
-| 14 | Unemployment | Teen (16-19) unemployment; long-term unemployed share of the unemployed |
-| 15 | Interest on debt | Social Security's share of spending; Medicare's share |
-| 16 | Teen births | Teen birth rate in 1991 (the peak); share of all births to teens |
-| 17 | Alcohol | Worked example above |
-| 18 | Urban land | Share of land used for cropland; share that is federally owned |
-| 19 | Exercise guidelines | Adults meeting the cardio guideline alone; teens meeting daily activity guidelines |
-| 20 | Unions | Worked example above |
-| 21 | Age 65+ | Share under 18; share 85 and older |
-| 22 | Nuclear electricity | Natural gas share; coal share in 2005 |
-| 23 | Vegetarian | Share who eat less meat than a year ago (if a clean source exists); vegan share is in the hook, so not that |
-| 24 | Poverty | Poverty rate for people 65+; poverty rate in 1959 |
-| 25 | Tattoos | Adults under 30 with a tattoo; tattooed adults who regret one |
-| 26 | Obesity | Obesity rate in the early 1960s; children and teens with obesity |
-| 27 | Bachelor's degree | Share in 1970; share with any degree beyond high school |
-| 28 | Uninsured | Uninsured rate in 2010; share covered by employer insurance |
-| 29 | Teen vaping | High school vaping in the peak year (2019); share of teen vapers who use flavored products |
-
-Angles above are ideas only. Each still needs a current source, a check against rules 3 and 4, and reviewer approval.
-Several existing hooks would give away a natural follow-up (#2, #5, #7, #9, #23); when that happens, change the angle or move
-the fact from the hook to a follow-up.
+## Drafts for the current bank
+Follow-ups for all 29 questions are in `question-bank.md` ("Follow-ups for questions 1 to 29"), with sources, ready for review.
+The worked examples above are included there.
