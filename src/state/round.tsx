@@ -14,8 +14,10 @@ type Round = {
   start: () => Promise<void>;
   /** Calls lock_attempt(). guess = null when the clock ran out. */
   lock: (guess: number | null) => Promise<Reveal>;
-  /** Loads today's finished result (for coming back to the app later). */
-  loadReveal: () => Promise<void>;
+  /** Calls start_followup(). Throws GameError (e.g. main_not_finished). */
+  startFollowup: (position: number) => Promise<void>;
+  /** Loads today's finished result (for coming back to the app later): 0 = main question, 1-2 = follow-ups. */
+  loadReveal: (position?: number) => Promise<void>;
   reset: () => void;
 };
 
@@ -26,9 +28,8 @@ export function RoundProvider({ children }: { children: ReactNode }) {
   const [deadline, setDeadline] = useState<number | null>(null);
   const [reveal, setReveal] = useState<Reveal | null>(null);
 
-  const start = useCallback(async () => {
-    setReveal(null);
-    const a = await api.startAttempt();
+  const begin = useCallback(async (load: () => Promise<StartedAttempt>) => {
+    const a = await load();
     setDeadline(
       localDeadline({
         startedAt: a.started_at,
@@ -38,7 +39,10 @@ export function RoundProvider({ children }: { children: ReactNode }) {
       }),
     );
     setAttempt(a);
+    setReveal(null);
   }, []);
+  const start = useCallback(() => begin(api.startAttempt), [begin]);
+  const startFollowup = useCallback((position: number) => begin(() => api.startFollowup(position)), [begin]);
 
   const lock = useCallback(
     async (guess: number | null) => {
@@ -50,8 +54,8 @@ export function RoundProvider({ children }: { children: ReactNode }) {
     [attempt],
   );
 
-  const loadReveal = useCallback(async () => {
-    setReveal(await api.getReveal());
+  const loadReveal = useCallback(async (position = 0) => {
+    setReveal(await api.getReveal(position));
   }, []);
 
   const reset = useCallback(() => {
@@ -61,8 +65,8 @@ export function RoundProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ attempt, deadline, reveal, start, lock, loadReveal, reset }),
-    [attempt, deadline, reveal, start, lock, loadReveal, reset],
+    () => ({ attempt, deadline, reveal, start, startFollowup, lock, loadReveal, reset }),
+    [attempt, deadline, reveal, start, startFollowup, lock, loadReveal, reset],
   );
   return <RoundContext.Provider value={value}>{children}</RoundContext.Provider>;
 }

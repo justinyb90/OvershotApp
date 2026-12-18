@@ -15,11 +15,12 @@ visual references are in [`mockups/`](mockups/) and the first questions in [`que
 ## Supabase setup (once)
 
 The database code lives in [`supabase/`](supabase/): `migrations/` (tables, access rules, game functions) and `seed.sql`
-(the 13 batch-1 questions, one per day starting the day you run it).
+(29 questions, one per day starting the day you run it, each with two follow-ups).
 
 1. Open your project at [supabase.com/dashboard](https://supabase.com/dashboard), then **SQL Editor** → **New query**.
-2. Paste the whole of `supabase/migrations/20261214000000_stage2_schema.sql` and click **Run**. Expect "Success. No rows returned".
-3. **New query** again, paste `supabase/seed.sql`, **Run**.
+2. Paste each file in `supabase/migrations/` in name order, clicking **Run** after each one. Expect "Success. No rows returned".
+   On an existing project, run only the files you haven't run yet.
+3. **New query** again, paste `supabase/seed.sql`, **Run**. It's safe to run again: it only adds what's missing.
 4. **Authentication** → **Sign In / Providers** → **Email**. Turn **off** "Confirm email" and click **Save**.
    While testing, players sign in with an email and password, so Supabase never needs to send an email.
 5. Same page (**Authentication** → **Sign In / Providers**), in the settings above the provider list: turn **on**

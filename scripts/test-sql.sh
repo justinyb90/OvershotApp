@@ -13,5 +13,5 @@ psql -q -d postgres -tc "select 1 from pg_roles where rolname='authenticated'" |
 sed '/^create role/d' supabase/tests/supabase-stub.sql | psql -q -v ON_ERROR_STOP=1 -d "$DB" >/dev/null
 for f in supabase/migrations/*.sql; do run "$f"; done
 run supabase/seed.sql
-PGOPTIONS="-c overshot.cases=$(tr -d '\n ' < src/lib/scoring-cases.json)" \
+PGOPTIONS="-c overshot.cases=$(tr -d '\n ' < src/lib/scoring-cases.json) -c overshot.followup_cases=$(tr -d '\n ' < src/lib/followup-cases.json)" \
   psql -q -v ON_ERROR_STOP=1 -o /dev/null -d "$DB" -f supabase/tests/stage2.test.sql
