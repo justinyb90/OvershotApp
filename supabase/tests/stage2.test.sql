@@ -26,8 +26,10 @@ begin
   for c in select * from json_array_elements(current_setting('overshot.cases')::json) loop
     select * into g from public.score_guess((c->>'guess')::numeric, (c->>'actual')::numeric,
       (c->>'seconds')::numeric, (c->>'min')::numeric, (c->>'max')::numeric);
-    assert g.accuracy = (c->>'accuracy')::numeric and g.bonus = (c->>'bonus')::int and g.score = (c->>'score')::int,
+    assert abs(g.accuracy - (c->>'accuracy')::numeric) < 0.0001 and g.bonus = (c->>'bonus')::int and g.score = (c->>'score')::int,
       format('score_guess mismatch for %s: got %s/%s/%s', c, g.accuracy, g.bonus, g.score);
+    assert abs(public.score_exact((c->>'guess')::numeric, (c->>'actual')::numeric, (c->>'seconds')::numeric,
+      (c->>'min')::numeric, (c->>'max')::numeric) - (c->>'exact')::numeric) < 0.0001, format('score_exact mismatch for %s', c);
   end loop;
 end $$;
 
@@ -49,36 +51,38 @@ select public.save_profile('Player A', true);
 do $$ declare t json := public.get_today(); begin
   assert t->>'question_number' = '1', 'question 1 today';
   assert t->>'attempt_status' is null;
-  assert t::text not like '%immigrants%' and t::text not like '%15.4%', 'no text/answer in get_today';
+  assert t::text not like '%own their home%' and t::text not like '%65.3%', 'no text/answer in get_today';
 end $$;
 
 -- Start: question text, but never the answer.
 create temp table s_a as select public.start_attempt() as j;
 grant all on s_a to authenticated;
 do $$ declare j json := (select j from s_a); begin
-  assert j->'question'->>'text' like '%immigrants%';
-  assert j::text not like '%15.4%' and j::text not like '%answer"%' and j::text not like '%source%', 'answer leaked: ' || j::text;
+  assert j->'question'->>'text' like '%own their home%';
+  assert j::text not like '%65.3%' and j::text not like '%69.2%' and j::text not like '%answer"%' and j::text not like '%source%', 'answer leaked: ' || j::text;
 end $$;
 select pg_temp.expect_error('select public.get_reveal()', 'not_finished');
 select pg_temp.expect_error('select public.start_attempt()', 'already_played');
 
--- Lock: server-timed. Guess 25 vs 15.4, ~0 s -> accuracy 80.8, bonus round(20*1*0.808)=16, score 97.
-do $$ declare r json := public.lock_attempt(((select j from s_a)->>'attempt_id')::uuid, 25); begin
+-- Lock: server-timed. Guess 75 vs 65.3, ~0 s -> accuracy 100*(1-9.7/30)^2 = 45.8, bonus round(20*1*0.458)=9, score 55.
+do $$ declare r json := public.lock_attempt(((select j from s_a)->>'attempt_id')::uuid, 75); begin
   assert r->>'status' = 'answered', r::text;
-  assert (r->>'score')::int = 97, 'score ' || (r->>'score');
-  assert (r->'question'->>'answer')::numeric = 15.4;
+  assert (r->>'score')::int = 55, 'score ' || (r->>'score');
+  assert (r->'question'->>'answer')::numeric = 65.3;
   assert (r->>'players')::int = 1 and (r->>'rank')::int = 1;
 end $$;
 -- Second lock doesn't change the result; second start is refused.
-do $$ declare r json := public.lock_attempt(((select j from s_a)->>'attempt_id')::uuid, 15); begin
-  assert (r->>'guess')::numeric = 25 and (r->>'score')::int = 97;
+do $$ declare r json := public.lock_attempt(((select j from s_a)->>'attempt_id')::uuid, 65); begin
+  assert (r->>'guess')::numeric = 75 and (r->>'score')::int = 55;
 end $$;
 select pg_temp.expect_error('select public.start_attempt()', 'already_played');
-do $$ begin assert (public.get_reveal()->>'score')::int = 97; end $$;
--- The reveal carries the optional hook (batch 1 questions have none).
+do $$ begin assert (public.get_reveal()->>'score')::int = 55; end $$;
+-- The reveal carries the hook line.
 do $$ declare q json := public.get_reveal()->'question'; begin
-  assert (q::jsonb) ? 'hook' and q->>'hook' is null, q::text;
+  assert q->>'hook' = 'The peak was 69.2% in 2004.', q::text;
 end $$;
+-- The unrounded score used for ranking is saved (accuracy 45.8 + bonus just under 9.2).
+do $$ begin assert (select score_exact from public.attempts) between 54.8 and 55.0; end $$;
 -- Can see own attempt rows only.
 do $$ begin assert (select count(*) from public.attempts) = 1; end $$;
 
@@ -87,7 +91,7 @@ select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
 select public.save_profile('Player B', true);
 do $$ begin assert (select count(*) from public.attempts) = 0, 'B must not see A''s attempt'; end $$;
 create temp table s_b as select public.start_attempt() as j;
-do $$ declare r json := public.lock_attempt(((select j from s_b)->>'attempt_id')::uuid, 15); begin
+do $$ declare r json := public.lock_attempt(((select j from s_b)->>'attempt_id')::uuid, 65); begin
   assert (r->>'rank')::int = 1 and (r->>'players')::int = 2 and (r->>'percentile')::numeric = 50, r::text;
 end $$;
 -- B can't lock A's attempt.

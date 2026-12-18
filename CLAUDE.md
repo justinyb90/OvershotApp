@@ -21,6 +21,7 @@ Everything not marked is Justin's decision.
 A daily mobile game. Each day every player gets the same question with a numeric answer, usually a percentage, from real
 polling or official data. You guess using a slider, then see the real number and how far off you were.
 The goal is to correct common misperceptions held by people on all sides of politics and social issues.
+Dec 18: Justin wants neutral topics for now, so no reveal reads as a political point (see section 9).
 It should feel like Wordle or BeReal, not a civics lesson.
 
 - **Name:** Overshot
@@ -91,10 +92,13 @@ log the data now so it can be added).
 
 ---
 
-## 5. Scoring (Justin's proposal; tune later)
+## 5. Scoring (Justin's proposal; tightened Dec 18)
+
+Justin, Dec 18: a big miss should get very minimal points (guessing 1% when the answer was ~25% used to score ~50).
+Accuracy now drops fast near the answer and flattens toward 0: off by 1 → 93, 5 → 69, 10 → 44, 15 → 25, 20 → 11, 30+ → 0.
 
 ```
-accuracy = max(0, 100 - abs(guess - actual) * 2)     -- off by 50+ points scores 0
+accuracy = 100 * (1 - min(abs(guess - actual), 30) / 30)^2   -- off by 30+ points scores 0
 speed    = max(0, 1 - seconds / 15)                 -- 1.0 instant, 0 at the buzzer
 bonus    = round(20 * speed * accuracy / 100)        -- speed bonus, scaled by accuracy
 score    = accuracy + bonus                          -- max 120
@@ -107,11 +111,12 @@ score    = accuracy + bonus                          -- max 120
 - **[GUESS] Non-percentage questions:** measure error in percent of the slider range, `abs(guess - actual) * 100 / (max - min)`,
   so the same formula works. For 0–100 questions this is identical to the formula above.
 - **[GUESS] Percentile:** share of today's answered attempts with a lower score; show as "Top X%".
+  Ranking uses the unrounded score (`attempts.score_exact`, answer time to the microsecond) so few players tie (Justin, Dec 18).
   Forfeits/timeouts are left out. Compute live and label "so far" until the day ends; store the value at lock time in `attempts.percentile`.
   With fewer than 20 players today, show "Rank 3 of 12" instead.
-- **A wrong guess gets no speed bonus** (Justin, Dec 14). **[GUESS]** "Wrong" = accuracy 0 (off by 50+ points), and the bonus
-  shrinks in proportion to accuracy in between, so there's no cliff: off by 5 at 3 s → accuracy 90, bonus round(20 × 0.8 × 0.9) = 14;
-  off by 30 at 3 s → accuracy 40, bonus 6; off by 50+ → 0 + 0. Fast random guesses earn almost nothing.
+- **A wrong guess gets no speed bonus** (Justin, Dec 14). **[GUESS]** "Wrong" = accuracy 0 (off by 30+ points), and the bonus
+  shrinks in proportion to accuracy in between, so there's no cliff: off by 5 at 3 s → accuracy 69, bonus round(20 × 0.8 × 0.69) = 11, score 80;
+  off by 10 at 3 s → accuracy 44, bonus 7, score 51; off by 30+ → 0 + 0. Fast random guesses earn almost nothing.
 
 ---
 
@@ -249,8 +254,8 @@ A daily Supabase cron job at the drop time publishes the day's question (`publis
 - Target about **90 questions (3 months)** before launch.
 - **[GUESS]** Load the bank from `content/questions.csv` with a local script using the service key; schedule at least 14 days ahead;
   show a friendly "No question today" state if a date is missing; never run two questions on the same topic in a row.
-- Known fixes in batch 1: #8 (Muslim share) now uses Pew's 2023-24 Religious Landscape Study (about 1% of adults);
-  the foreign-born share uses one source (Pew, 15.4%) instead of the mockup's 14%.
+- **Neutral topics only** (Justin, Dec 18): no questions on hot-button issues (immigration, guns, abortion, religion, sexuality,
+  taxes on the rich, foreign aid, climate, crime, vaccines). Batch 1 was revised on Dec 18 to replace those; see `question-bank.md`.
 - Keep wording neutral, with the same verb style for every topic. #13 is a "guess what the public thinks" question and could become its own category.
 
 ---
