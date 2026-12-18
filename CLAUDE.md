@@ -9,6 +9,7 @@ Everything not marked is Justin's decision.
 
 ### Files next to this one
 - `question-bank.md`: batch 1, 13 questions with sources.
+- `follow-up-plan.md`: content plan for the two follow-up questions per day (section 4a), with worked examples.
 - `mockups/`: `HomeProve.dc.html` (home), `Question.dc.html` (timed question),
   `Reveal.dc.html` (reveal + friends), `Share.dc.html` (share card).
   These were built for a design canvas tool and **won't run on their own** (they rely on a `support.js` runtime and `{{ }}` template holes).
@@ -46,6 +47,9 @@ It should feel like Wordle or BeReal, not a civics lesson.
 
 **In v1:** sign-in, daily question, timer + slider, reveal with score/percentile/speed, streaks, background-forfeit,
 weekly pass, friends (link + contacts) with answer-to-unlock, share card image, daily push, TestFlight beta.
+
+**Planned for v1.1, after the TestFlight beta:** two follow-up questions a day on the main question's topic (section 4a).
+Justin approved the idea on Dec 18; build it once the beta has shown the core loop works.
 
 **Out of scope for v1:** comments/chat, public leaderboards, asking for political affiliation, ads,
 improbable-streak detection (later: quietly leave statistically improbable perfect streaks out of leaderboards;
@@ -92,6 +96,32 @@ log the data now so it can be added).
 
 ---
 
+## 4a. Follow-up questions (v1.1, after the beta)
+
+Justin, Dec 18: after the main question, players get **2 follow-up questions on the same topic**, so the day has more to play
+and more points to earn, and Overshot feels less like a one-number game. Decided with Justin:
+- **Open to everyone** who has finished the main question. Closeness on the main question doesn't unlock them;
+  it sets a **bonus multiplier** for the follow-up points (section 5).
+- **Only the main question** counts for the streak, the percentile, the share card and the friends rank.
+  The follow-ups add points to the day's total and nothing else.
+
+Flow and screens:
+1. **Reveal (main):** below the usual reveal, a card: "2 more on this topic" with the multiplier earned ("Your closeness earned 1.7x")
+   and a **Keep going** button. The player can stop here; unplayed follow-ups stay open until the day ends and just score 0.
+2. **Follow-up question:** same screen as the main question (I'm ready, 15-second ring, slider, Lock it in),
+   with a "Follow-up 1 of 2" pill and the multiplier chip. The question text is not on the device before I'm ready is tapped.
+3. **Follow-up reveal:** a compact reveal: real number vs. guess on one bar, "off by X points", points (score × multiplier),
+   source and hook. Button: **Next** (to follow-up 2) or **Done**.
+4. **Day summary** (Home after playing, and the end of follow-up 2): main score, follow-up points, **day total**.
+   Home shows "1 follow-up left" while any are unplayed.
+5. **Friends:** the list keeps ranking by main score; each friend's row adds their day total as a second number.
+   A friend's follow-up guesses are shown only after you've finished that follow-up yourself.
+6. **Onboarding:** one line on the scoring card: "Get close and your follow-ups count for more."
+7. **[GUESS] Name in the UI:** "follow-ups" / "Keep going". Avoid "dive" and "deep dive", which Krillion uses.
+8. Played in order: follow-up 2 can't start before follow-up 1 is finished.
+
+---
+
 ## 5. Scoring (Justin's proposal; tightened Dec 18)
 
 Justin, Dec 18: a big miss should get very minimal points (guessing 1% when the answer was ~25% used to score ~50).
@@ -118,6 +148,22 @@ score    = accuracy + bonus                          -- max 120
   shrinks in proportion to accuracy in between, so there's no cliff: off by 5 at 3 s → accuracy 69, bonus round(20 × 0.8 × 0.69) = 11, score 80;
   off by 10 at 3 s → accuracy 44, bonus 7, score 51; off by 30+ → 0 + 0. Fast random guesses earn almost nothing.
 
+### Follow-up scoring (v1.1) **[GUESS]**
+Each follow-up is scored with the same formula as the main question (accuracy + speed bonus, max 120), then multiplied:
+
+```
+multiplier = 1 + round(main_accuracy / 100, 1)       -- 1.0x to 2.0x, from the main question's accuracy (no speed)
+points     = round(followup_score_exact * multiplier) -- max 240 per follow-up
+day_total  = main score + follow-up points           -- max 120 + 2 * 240 = 600
+```
+
+- Main off by 0 → 2.0x; 1 → 1.9x; 3 → 1.8x; 5 → 1.7x; 10 → 1.4x; 15 → 1.3x; 20 → 1.1x; 30+ → 1.0x. No cliffs, like the speed bonus.
+- Main `forfeited` or `timed_out` → follow-ups still open at **1.0x**. If the player then uses the pass and answers the backup question,
+  follow-ups played afterwards use the new multiplier; ones already played keep theirs (stored on the attempt when it starts).
+- Example: main off by 5 → 1.7x; follow-up off by 3 in 4 s → score 92.9 → 158 points.
+- The multiplier uses accuracy only, so the main question rewards being close, not fast.
+- Mirrored in `src/lib/scoring.ts` (`followupMultiplier`, `followupPoints`) with the same shared test cases as the main score.
+
 ---
 
 ## 6. Anti-cheat rules (decided)
@@ -129,6 +175,9 @@ score    = accuracy + bonus                          -- max 120
 - **One "life happens" pass per week:** lets the user redo a forfeited day (e.g. after an incoming call).
 - **Only the first locked answer counts;** no retries.
 - **Screenshots** during a question can't be blocked. Log them for review (`expo-screen-capture` listener).
+- **Follow-ups (v1.1)** use the same rules: text hidden until I'm ready, 15 s window, server timing, one locked answer.
+  **[GUESS]** Leaving the app mid-follow-up forfeits that follow-up only (0 points); it doesn't touch the main result or the streak.
+  The weekly pass doesn't apply to follow-ups.
 
 ### How to implement them
 1. I'm ready → RPC `start_attempt()`: refuses if the user already has an attempt today; inserts `started_at = now()`;
@@ -156,6 +205,7 @@ score    = accuracy + bonus                          -- max 120
 - A day counts if the user has an `answered` attempt for it (including a redo after a pass).
 - A `forfeited` or `timed_out` day with no pass, or a day not played, breaks the streak.
 - Streaks are derived from `attempts`, with `current_streak` / `longest_streak` cached on `users` after each finished attempt.
+- Follow-ups (v1.1) never affect the streak.
 - **[GUESS] Game day** = calendar date in `America/New_York`, so everyone gets the same question at the same time.
 
 ---
@@ -202,7 +252,9 @@ questions (
   reviewer_approvals jsonb default '[]',   -- [GUESS] who approved and when
   topic text,                        -- [GUESS]
   is_backup boolean default false,   -- [GUESS] backup question for that publish_date (pass redo)
-  published boolean default false    -- [GUESS] set by the scheduled job
+  published boolean default false,   -- [GUESS] set by the scheduled job
+  parent_id uuid references questions,   -- v1.1: set on follow-ups, points at the day's main question
+  position smallint not null default 0   -- v1.1: 0 = main or backup, 1 and 2 = follow-ups
 )
 
 attempts (
@@ -217,6 +269,8 @@ attempts (
   percentile numeric,
   game_date date not null,           -- [GUESS]
   screenshot_count int default 0,    -- [GUESS]
+  multiplier numeric,                -- v1.1: follow-ups only, fixed when the follow-up starts
+  points int,                        -- v1.1: follow-ups only, round(score_exact * multiplier)
   unique (user_id, question_id)
 )
 
@@ -228,6 +282,9 @@ push_tokens (                        -- [GUESS]
 
 Backup questions use the same `publish_date` with `is_backup = true`, so `publish_date` is unique only among non-backup rows
 (use a partial unique index).
+Follow-ups (v1.1) have `parent_id` set, `publish_date` null and the parent's `topic`; they publish with their parent.
+Unique `(parent_id, position)`. Follow-up attempts use the same `game_date` as the main attempt and status values
+`in_progress | answered | forfeited | timed_out` (never `passed`). Percentile and `rank_of` count main attempts only.
 
 ### Access rules (RLS)
 - `questions`: no direct client reads. Clients get question data only through RPCs.
@@ -239,6 +296,12 @@ Backup questions use the same `publish_date` with `is_backup = true`, so `publis
 `get_today()`, `start_attempt()`, `lock_attempt(attempt_id, guess)`, `forfeit_attempt(attempt_id)`, `log_screenshot(attempt_id)`,
 `use_pass()`, `get_reveal()`, `get_friends_today()`, `send_friend_request(handle)`, `respond_friend_request(user_id, accept)`,
 `match_contacts(email_hashes[])`, `remove_friend(user_id)`, `delete_my_account()`.
+
+v1.1 follow-ups: `start_followup(position)` refuses unless the caller's main attempt today is finished (any final status),
+the previous follow-up is finished, and this one hasn't been started; it fixes the multiplier and returns text, unit, min/max,
+never the answer. `lock_attempt` and `forfeit_attempt` work on follow-up attempts too (lock returns points and multiplier).
+`get_today()` adds follow-up progress (count, which are done, current multiplier, day total) but no follow-up text.
+`get_reveal()` adds the follow-ups the caller has finished. `get_friends_today()` adds each friend's day total.
 
 ### Scheduled job
 A daily Supabase cron job at the drop time publishes the day's question (`published = true`) and sends the Expo push
@@ -256,6 +319,8 @@ A daily Supabase cron job at the drop time publishes the day's question (`publis
   show a friendly "No question today" state if a date is missing; never run two questions on the same topic in a row.
 - **Neutral topics only** (Justin, Dec 18): no questions on hot-button issues (immigration, guns, abortion, religion, sexuality,
   taxes on the rich, foreign aid, climate, crime, vaccines). Batch 1 was revised on Dec 18 to replace those; see `question-bank.md`.
+- **Follow-ups (v1.1):** every main question needs 2 approved follow-ups on its topic before its date is scheduled.
+  Rules and workflow in `follow-up-plan.md`. 90 days of play = 90 main + 180 follow-ups.
 - Keep wording neutral, with the same verb style for every topic. #13 is a "guess what the public thinks" question and could become its own category.
 
 ---
@@ -308,6 +373,12 @@ Done when: the card shares correctly to Messages and Instagram and shows ❌ on 
 **Stage 6: Push notification for the daily drop, then a TestFlight beta**
 30–50 people across the political spectrum. Track day-1/day-7 retention, shares, forfeit rate and perceived fairness.
 
+**Stage 7 (v1.1, after the beta): Follow-up questions** (section 4a)
+Schema + `start_followup`, follow-up scoring in SQL and `src/lib/scoring.ts`, follow-up screens, day total on Home and Friends,
+2 follow-ups for every scheduled question. Ask Justin to confirm timing before starting; content can be written during the beta.
+Done when: a player can finish the main question, play both follow-ups with the right multiplier, the day total shows on Home
+and Friends, and the streak, percentile and share card are unchanged.
+
 ### Steps only Justin can do
 Create Supabase, Expo and Apple Developer accounts; enter payment details; approve permissions; write/approve the privacy policy
 and terms; approve questions; submit to the App Store.
@@ -333,3 +404,6 @@ and terms; approve questions; submit to the App Store.
 1. Game day: midnight Eastern for everyone (current guess) or each player's local midnight?
 2. Pass redo: use a backup question (current guess), since the player already saw the main one?
 3. Contacts matching: email only, or also collect phone numbers?
+4. Follow-ups: build after the TestFlight beta (current plan), or before so beta testers try them?
+5. Follow-ups: 2 a day (current plan), or 3? Each extra one adds 90 questions to write per 3 months.
+6. Follow-up weight: day max is 600, with 480 from follow-ups. Fine, or cap follow-ups lower so the main question carries more?
