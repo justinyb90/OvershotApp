@@ -1,0 +1,61 @@
+// Scoring (CLAUDE.md section 5). Pure functions, mirrored later by the Postgres function in stage 2.
+
+/** Seconds a player has to lock in an answer. */
+export const ANSWER_WINDOW_SECONDS = 15;
+/** Max speed bonus, awarded for an instant, perfect answer. */
+export const MAX_SPEED_BONUS = 20;
+
+export type ScoreInput = {
+  guess: number;
+  actual: number;
+  /** Seconds from "I'm ready" to "Lock it in". */
+  seconds: number;
+  min?: number;
+  max?: number;
+};
+
+export type ScoreResult = {
+  /** Absolute distance from the real number, in the question's unit (points for percentages). */
+  offBy: number;
+  direction: 'over' | 'under' | 'exact';
+  /** 0..100. Off by 50+ points of the slider range scores 0. */
+  accuracy: number;
+  /** 0..1. 1 is instant, 0 at the buzzer. */
+  speed: number;
+  /** 0..20, scaled by accuracy, so a wrong guess (accuracy 0) gets no bonus. */
+  bonus: number;
+  /** accuracy + bonus, rounded. Max 120. */
+  score: number;
+};
+
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+
+export function scoreAttempt({ guess, actual, seconds, min = 0, max = 100 }: ScoreInput): ScoreResult {
+  if (!(max > min)) throw new Error('max must be greater than min');
+  const diff = guess - actual;
+  const offBy = Math.abs(diff);
+  // [GUESS] error as a percent of the slider range; identical to offBy for 0-100 questions.
+  const errorPct = (offBy * 100) / (max - min);
+  const accuracy = Math.max(0, 100 - errorPct * 2);
+  const speed = clamp(1 - seconds / ANSWER_WINDOW_SECONDS, 0, 1);
+  const bonus = Math.round((MAX_SPEED_BONUS * speed * accuracy) / 100);
+  return {
+    offBy,
+    direction: diff > 0 ? 'over' : diff < 0 ? 'under' : 'exact',
+    accuracy,
+    speed,
+    bonus,
+    // [GUESS] accuracy can be fractional when the real number has decimals (e.g. 15.4%); the stored score is an int.
+    score: Math.round(accuracy + bonus),
+  };
+}
+
+/** "9.6", "11", "0.5": one decimal at most, no trailing ".0". */
+export function formatPoints(n: number): string {
+  return String(Math.round(n * 10) / 10);
+}
+
+/** "6.2s" */
+export function formatSeconds(seconds: number): string {
+  return `${(Math.round(seconds * 10) / 10).toFixed(1)}s`;
+}
