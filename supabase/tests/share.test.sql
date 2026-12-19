@@ -1,4 +1,4 @@
--- Share card checks. Runs at the end of followups.test.sql (today: A answered 75 vs 65.3 and played both
+-- Share card checks. Runs at the end of followups.test.sql (today: A answered off by 9.7 and played both
 -- follow-ups, B answered 65, C timed out, D hasn't played).
 \set ON_ERROR_STOP on
 reset role;
@@ -33,7 +33,7 @@ do $$ declare c json := public.get_share_card(); w json := c->'week'; begin
   assert w->3->>'status' = 'timed_out' and (w->3->>'day_total')::int = 0, w::text;
   assert w->0->>'status' is null and w->0->>'day_total' is null, w::text;
   -- No spoilers: no question text, real number or guess.
-  assert c::text not like '%own their home%' and c::text not like '%65.3%' and c::text not like '%"guess"%'
+  assert c::text not like '%born in another country%' and c::text not like '%15.4%' and c::text not like '%"guess"%'
      and c::text not like '%"answer"%', 'share card leaked: ' || c::text;
 end $$;
 

@@ -1,7 +1,7 @@
 -- Overshot: the end-of-day score card players can share (CLAUDE.md section 4 item 5, stage 5).
 --
 -- How to run: Supabase dashboard -> SQL Editor -> New query -> paste this whole file -> Run. Run it once,
--- after 20261220000000_follow_ups.sql. It only adds functions; no table changes.
+-- after 20261221000000_question_bank_v3.sql. It only adds functions; no table changes.
 --
 -- get_share_card() returns what the card shows: how the main question went (off by, speed, rank among
 -- today's players), the day total with follow-ups (one dot on the card's target), the streak and the last 7 days.
