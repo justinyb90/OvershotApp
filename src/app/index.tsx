@@ -156,8 +156,14 @@ export default function Home() {
               <Button label={busy ? 'Starting…' : 'Keep going'} onPress={() => keepGoing(next)} disabled={busy} />
             ) : null}
             <Button
-              label={busy && next === null ? 'Loading…' : 'See today’s result'}
+              label="Share your score"
               variant={next !== null ? 'secondary' : undefined}
+              onPress={() => router.push('/score')}
+              disabled={busy}
+            />
+            <Button
+              label={busy && next === null ? 'Loading…' : 'See today’s result'}
+              variant="secondary"
               onPress={seeResult}
               disabled={busy}
             />

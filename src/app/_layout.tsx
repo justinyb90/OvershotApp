@@ -73,6 +73,7 @@ function Routes() {
         {/* No swipe-back mid-question or from the reveal: one honest attempt. */}
         <Stack.Screen name="question" options={{ gestureEnabled: false }} />
         <Stack.Screen name="reveal" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="score" />
         {/* Guests add an email here. Stays reachable while the email links, then shows "You're all set". */}
         <Stack.Screen name="account" />
       </Stack.Protected>

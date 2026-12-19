@@ -185,6 +185,7 @@ export default function Reveal() {
           </>
         ) : (
           <>
+            <Button label="See your day and share" onPress={() => router.replace('/score')} />
             <Button label="Done" variant="secondary" onPress={done} />
             <Text style={styles.note}>Come back tomorrow for the next question.</Text>
           </>
