@@ -1,5 +1,5 @@
 import type { Day } from './api';
-import { cardStats, dartAngle, dartRadius, offByLabel, rankHeadline, streakLabel, tileFor, weekdayInitial } from './share';
+import { cardStats, offByLabel, rankHeadline, streakLabel, tileFor, totalRadius, weekdayInitial } from './share';
 
 const day = (over: Partial<Day> = {}): Day => ({
   main_finished: true,
@@ -58,10 +58,10 @@ describe('offByLabel', () => {
 
 describe('tileFor', () => {
   it('marks played days, misses and empty days', () => {
-    expect(tileFor({ date: '2026-12-18', status: 'answered', off_pct: 5 })).toBe('played');
-    expect(tileFor({ date: '2026-12-18', status: 'timed_out', off_pct: null })).toBe('missed');
-    expect(tileFor({ date: '2026-12-18', status: 'forfeited', off_pct: null })).toBe('missed');
-    expect(tileFor({ date: '2026-12-18', status: null, off_pct: null })).toBe('none');
+    expect(tileFor({ status: 'answered' })).toBe('played');
+    expect(tileFor({ status: 'timed_out' })).toBe('missed');
+    expect(tileFor({ status: 'forfeited' })).toBe('missed');
+    expect(tileFor({ status: null })).toBe('none');
   });
 });
 
@@ -91,19 +91,17 @@ describe('cardStats', () => {
   });
 });
 
-describe('dartRadius', () => {
-  it('puts a bullseye in the center and each ring edge on its ring', () => {
-    expect(dartRadius(0)).toBe(0);
-    expect(dartRadius(5)).toBeCloseTo(0.24);
-    expect(dartRadius(15)).toBeCloseTo(0.56);
-    expect(dartRadius(30)).toBeCloseTo(1);
-    expect(dartRadius(10)).toBeCloseTo(0.4);
+describe('totalRadius', () => {
+  it('puts a perfect day dead center and 0 points on the outer ring', () => {
+    expect(totalRadius(600, 600)).toBe(0);
+    expect(totalRadius(0, 600)).toBe(1);
+    expect(totalRadius(300, 600)).toBeCloseTo(0.33); // inside the middle ring (0.56)
+    expect(totalRadius(150, 600)).toBeCloseTo(0.63);
+    expect(totalRadius(120, 120)).toBe(0);
   });
-  it('lands just outside the target on a miss by 30+', () => {
-    expect(dartRadius(31)).toBe(1.14);
-    expect(dartRadius(90)).toBe(1.14);
-  });
-  it('gives each throw its own angle', () => {
-    expect(new Set([0, 1, 2].map(dartAngle)).size).toBe(3);
+  it('stays on the board', () => {
+    expect(totalRadius(700, 600)).toBe(0);
+    expect(totalRadius(-5, 600)).toBe(1);
+    expect(totalRadius(10, 0)).toBe(1);
   });
 });

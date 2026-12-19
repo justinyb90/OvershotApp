@@ -35,8 +35,8 @@ export function offByLabel(c: Pick<ShareCard, 'off_by' | 'unit'>): string | null
 
 export type Tile = 'played' | 'missed' | 'none';
 
-/** One mini target per day of the 7-day strip. */
-export function tileFor(d: ShareCard['week'][number]): Tile {
+/** One mini target per day of the 7-day strip. A missed main question shows ×, even if follow-ups scored. */
+export function tileFor(d: Pick<ShareCard['week'][number], 'status'>): Tile {
   if (d.status === 'answered') return 'played';
   if (d.status === 'forfeited' || d.status === 'timed_out' || d.status === 'passed') return 'missed';
   return 'none';
@@ -64,31 +64,24 @@ export function cardStats(c: Pick<ShareCard, 'status' | 'seconds' | 'score' | 'd
   return stats;
 }
 
-// The target (the app icon's dartboard). Rings mark how far off a guess was, in percent of the slider range.
-// The angle of a dart means nothing (so it can't hint over or under); only its distance from the center does.
+// The target (the app icon's dartboard). One dot for the day's total score: a perfect day lands dead center,
+// 0 points lands on the outer ring. Only the distance means anything; the dot always sits on the logo's angle.
 
-/** Ring edges, as [off by, radius as a share of the outer ring]. Inner ring = within 5, middle = within 15. */
-export const RINGS = [
-  [5, 0.24],
-  [15, 0.56],
-  [30, 1],
-] as const;
+/** Ring radii, as a share of the outer ring: the same proportions as the app icon. */
+export const RINGS = [0.24, 0.56, 1] as const;
 
-/** Where a dart lands, as a share of the outer ring's radius. 0 = dead center; a miss by 30+ lands just outside. */
-export function dartRadius(offPct: number): number {
-  const off = Math.max(0, offPct);
-  if (off > 30) return 1.14;
-  let prevOff = 0;
-  let prevR = 0;
-  for (const [edge, r] of RINGS) {
-    if (off <= edge) return prevR + ((off - prevOff) / (edge - prevOff)) * (r - prevR);
-    prevOff = edge;
-    prevR = r;
-  }
-  return 1;
-}
+/** Angle of the dot (degrees, 0 = right, counterclockwise): up and to the right, like the line in the logo. */
+export const DOT_ANGLE = 40;
 
-/** Fixed angle (degrees, 0 = right, counterclockwise) for each of the day's throws, so darts don't overlap. */
-export function dartAngle(position: number): number {
-  return [40, 150, 215][position] ?? 0;
+/**
+ * Pulls the dot toward the center, since nobody scores near the 600 max: half the max lands inside the middle
+ * ring, a quarter just outside it.
+ */
+export const RADIUS_CURVE = 1.6;
+
+/** Where the day's dot lands, as a share of the outer ring's radius: 0 = perfect day, 1 = no points. */
+export function totalRadius(total: number, max: number): number {
+  if (max <= 0) return 1;
+  const share = Math.min(1, Math.max(0, total / max));
+  return Math.pow(1 - share, RADIUS_CURVE);
 }

@@ -4,8 +4,7 @@
 -- after 20261220000000_follow_ups.sql. It only adds functions; no table changes.
 --
 -- get_share_card() returns what the card shows: how the main question went (off by, speed, rank among
--- today's players), how far off each of today's throws landed, the day total with follow-ups, the streak and
--- the last 7 days.
+-- today's players), the day total with follow-ups (one dot on the card's target), the streak and the last 7 days.
 -- It never returns question text, the real number or the guess, so the card can't spoil the day for anyone,
 -- and it refuses until the caller has finished today's main question.
 
@@ -35,7 +34,6 @@ declare
   q public.questions;
   r record;
   week json;
-  throws json;
 begin
   if uid is null then raise exception 'not_signed_in'; end if;
   perform public.expire_stale_attempts(uid);
@@ -44,31 +42,20 @@ begin
   select * into q from public.questions where id = a.question_id;
   select * into r from public.rank_of(a.id);
 
-  -- Last 7 game days, oldest first. off_pct = how far off, in percent of the slider range (no answers or guesses).
+  -- Last 7 game days, oldest first, with each day's total and the most it could have been
+  -- (120 for the main question + 240 per follow-up). No answers or guesses.
   select json_agg(json_build_object(
            'date', d.day,
            'status', m.status,
-           'off_pct', case when m.status = 'answered'
-                           then round(abs(m.guess - mq.answer) * 100 / nullif(mq.max - mq.min, 0), 1) end)
+           'day_total', case when m.id is not null then (dj->>'day_total')::int end,
+           'day_max', 120 + 240 * (dj->>'followup_count')::int)
          order by d.day)
     into week
     from (select (today - i) as day from generate_series(0, 6) as i) d
     left join lateral (select x.* from public.attempts x
                         where x.user_id = uid and x.game_date = d.day and x.position = 0 and x.status <> 'passed'
                         limit 1) m on true
-    left join public.questions mq on mq.id = m.question_id;
-
-  -- Today's throws at the target: the main question (0) and the follow-ups played so far (1, 2).
-  select coalesce(json_agg(json_build_object(
-           'position', x.position,
-           'status', x.status,
-           'off_pct', case when x.status = 'answered'
-                           then round(abs(x.guess - xq.answer) * 100 / nullif(xq.max - xq.min, 0), 1) end)
-         order by x.position), '[]'::json)
-    into throws
-    from public.attempts x
-    join public.questions xq on xq.id = x.question_id
-   where x.user_id = uid and x.game_date = today and x.status not in ('passed', 'in_progress');
+    cross join lateral (select public.day_json(uid, d.day) as dj) j;
 
   return json_build_object(
     'question_number', q.number,
@@ -85,7 +72,7 @@ begin
     'final', false,
     'streak', public.streak_through(uid, today),
     'week', week,
-    'throws', throws,
+    'day_max', 120 + 240 * (public.day_json(uid, today)->>'followup_count')::int,
     'day', public.day_json(uid, today)
   );
 end;

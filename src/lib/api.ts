@@ -95,10 +95,10 @@ export type ShareCard = {
   final: boolean;
   /** Consecutive answered days ending today. */
   streak: number;
-  /** The last 7 game days, oldest first. off_pct = how far off, in percent of the slider range. */
-  week: { date: string; status: AttemptStatus | null; off_pct: number | null }[];
-  /** Today's finished throws: the main question (position 0) and any follow-ups played. */
-  throws: { position: number; status: AttemptStatus; off_pct: number | null }[];
+  /** The last 7 game days, oldest first, with each day's total (null if not played) and the most it could be. */
+  week: { date: string; status: AttemptStatus | null; day_total: number | null; day_max: number }[];
+  /** The most today's total could be: 120 for the main question + 240 per follow-up. */
+  day_max: number;
   day: Day;
 };
 
@@ -197,8 +197,8 @@ export const api = {
       off_by: num(c.off_by),
       seconds: num(c.seconds),
       percentile: num(c.percentile),
-      week: c.week.map((d) => ({ ...d, off_pct: num(d.off_pct) })),
-      throws: (c.throws ?? []).map((t) => ({ ...t, position: Number(t.position), off_pct: num(t.off_pct) })),
+      day_max: Number(c.day_max),
+      week: c.week.map((d) => ({ ...d, day_total: num(d.day_total), day_max: Number(d.day_max) })),
       day: normalizeDay(c.day),
     };
   },

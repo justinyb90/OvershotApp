@@ -27,10 +27,11 @@ do $$ declare c json := public.get_share_card(); w json := c->'week'; begin
   assert (c->'day'->>'day_total')::int = 55 + (c->'day'->>'followup_points')::int, c::text;
   assert (c->>'streak')::int = 3, c::text;
   assert json_array_length(w) = 7 and (w->6->>'date')::date = public.game_today(), w::text;
-  assert w->6->>'status' = 'answered' and w->5->>'status' = 'answered' and (w->5->>'off_pct')::numeric = 2, w::text;
-  assert w->3->>'status' = 'timed_out' and w->3->>'off_pct' is null and w->0->>'status' is null, w::text;
-  assert json_array_length(c->'throws') = 3 and (c->'throws'->0->>'off_pct')::numeric = 9.7
-     and (c->'throws'->1->>'off_pct')::numeric = 0 and c->'throws'->2->>'status' = 'timed_out', c::text;
+  assert w->6->>'status' = 'answered' and (w->6->>'day_total')::int = (c->'day'->>'day_total')::int, w::text;
+  assert (c->>'day_max')::int = 600 and (w->6->>'day_max')::int = 600, c::text;
+  assert w->5->>'status' = 'answered' and (w->5->>'day_total')::int = 90, w::text;
+  assert w->3->>'status' = 'timed_out' and (w->3->>'day_total')::int = 0, w::text;
+  assert w->0->>'status' is null and w->0->>'day_total' is null, w::text;
   -- No spoilers: no question text, real number or guess.
   assert c::text not like '%own their home%' and c::text not like '%65.3%' and c::text not like '%"guess"%'
      and c::text not like '%"answer"%', 'share card leaked: ' || c::text;

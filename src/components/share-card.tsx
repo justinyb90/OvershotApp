@@ -5,7 +5,7 @@ import { Logo } from '@/components/logo';
 import { Target } from '@/components/target';
 import { TAGLINE } from '@/copy';
 import type { ShareCard as Card } from '@/lib/api';
-import { cardStats, offByLabel, rankHeadline, streakLabel, tileFor, weekdayInitial } from '@/lib/share';
+import { cardStats, offByLabel, rankHeadline, streakLabel, tileFor, totalRadius, weekdayInitial } from '@/lib/share';
 import { colors, fonts, radius } from '@/theme';
 
 /** "Dec 18" from a "YYYY-MM-DD" game date, without the phone's time zone shifting it. */
@@ -23,9 +23,7 @@ export function ShareCard({ card, ref }: { card: Card; ref?: Ref<ComponentRef<ty
   const offBy = offByLabel(card);
   const stats = cardStats(card);
   const missed = card.status !== 'answered';
-  const darts = card.throws
-    .filter((t) => t.status === 'answered' && t.off_pct !== null)
-    .map((t) => ({ position: t.position, offPct: t.off_pct as number }));
+  const total = card.day.followup_count > 0 ? card.day.day_total : card.score;
 
   return (
     // collapsable={false} keeps this view on Android so it can be captured.
@@ -38,22 +36,10 @@ export function ShareCard({ card, ref }: { card: Card; ref?: Ref<ComponentRef<ty
       </View>
 
       <View style={styles.hero}>
-        <Target size={196} darts={darts} missed={darts.length === 0} />
-        {darts.length > 0 ? (
-          <Text style={styles.legend}>
-            {darts.some((d) => d.position === 0) ? (
-              <>
-                <Text style={{ color: colors.primary }}>●</Text> main{'   '}
-              </>
-            ) : null}
-            {darts.some((d) => d.position > 0) ? (
-              <>
-                <Text style={{ color: colors.primary }}>○</Text> follow-ups{'   '}
-              </>
-            ) : null}
-            center = the real number
-          </Text>
-        ) : null}
+        <Target size={196} radius={totalRadius(total, card.day_max)} />
+        <Text style={styles.legend}>
+          <Text style={{ color: colors.primary }}>●</Text> {total} of {card.day_max} points today · center = a perfect day
+        </Text>
         <Text style={styles.eyebrow}>{missed ? 'Today' : 'Today’s rank'}</Text>
         <Text style={[styles.big, missed && { color: colors.text }]} adjustsFontSizeToFit numberOfLines={1}>
           {head.big}
@@ -81,7 +67,7 @@ export function ShareCard({ card, ref }: { card: Card; ref?: Ref<ComponentRef<ty
             <View key={d.date} style={styles.day}>
               <Target
                 size={38}
-                darts={d.off_pct !== null ? [{ position: 0, offPct: d.off_pct }] : []}
+                radius={tileFor(d) === 'played' && d.day_total !== null ? totalRadius(d.day_total, d.day_max) : null}
                 missed={tileFor(d) === 'missed'}
                 dim={tileFor(d) === 'none'}
               />
