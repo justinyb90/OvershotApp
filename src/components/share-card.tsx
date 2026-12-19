@@ -2,9 +2,10 @@ import type { ComponentRef, Ref } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Logo } from '@/components/logo';
+import { Target } from '@/components/target';
 import { TAGLINE } from '@/copy';
 import type { ShareCard as Card } from '@/lib/api';
-import { cardStats, offByLabel, rankHeadline, streakLabel, tileFor, weekdayInitial, type Tile } from '@/lib/share';
+import { cardStats, offByLabel, rankHeadline, streakLabel, tileFor, weekdayInitial } from '@/lib/share';
 import { colors, fonts, radius } from '@/theme';
 
 /** "Dec 18" from a "YYYY-MM-DD" game date, without the phone's time zone shifting it. */
@@ -22,6 +23,9 @@ export function ShareCard({ card, ref }: { card: Card; ref?: Ref<ComponentRef<ty
   const offBy = offByLabel(card);
   const stats = cardStats(card);
   const missed = card.status !== 'answered';
+  const darts = card.throws
+    .filter((t) => t.status === 'answered' && t.off_pct !== null)
+    .map((t) => ({ position: t.position, offPct: t.off_pct as number }));
 
   return (
     // collapsable={false} keeps this view on Android so it can be captured.
@@ -33,7 +37,23 @@ export function ShareCard({ card, ref }: { card: Card; ref?: Ref<ComponentRef<ty
         </Text>
       </View>
 
-      <View style={{ gap: 6 }}>
+      <View style={styles.hero}>
+        <Target size={196} darts={darts} missed={darts.length === 0} />
+        {darts.length > 0 ? (
+          <Text style={styles.legend}>
+            {darts.some((d) => d.position === 0) ? (
+              <>
+                <Text style={{ color: colors.primary }}>●</Text> main{'   '}
+              </>
+            ) : null}
+            {darts.some((d) => d.position > 0) ? (
+              <>
+                <Text style={{ color: colors.primary }}>○</Text> follow-ups{'   '}
+              </>
+            ) : null}
+            center = the real number
+          </Text>
+        ) : null}
         <Text style={styles.eyebrow}>{missed ? 'Today' : 'Today’s rank'}</Text>
         <Text style={[styles.big, missed && { color: colors.text }]} adjustsFontSizeToFit numberOfLines={1}>
           {head.big}
@@ -59,7 +79,12 @@ export function ShareCard({ card, ref }: { card: Card; ref?: Ref<ComponentRef<ty
         <View style={styles.strip}>
           {card.week.map((d) => (
             <View key={d.date} style={styles.day}>
-              <DayTile tile={tileFor(d)} />
+              <Target
+                size={38}
+                darts={d.off_pct !== null ? [{ position: 0, offPct: d.off_pct }] : []}
+                missed={tileFor(d) === 'missed'}
+                dim={tileFor(d) === 'none'}
+              />
               <Text style={styles.dayLetter}>{weekdayInitial(d.date)}</Text>
             </View>
           ))}
@@ -80,16 +105,6 @@ export function ShareCard({ card, ref }: { card: Card; ref?: Ref<ComponentRef<ty
   );
 }
 
-function DayTile({ tile }: { tile: Tile }) {
-  const fill =
-    tile === 'close' ? colors.answer : tile === 'played' ? colors.primary : tile === 'missed' ? 'transparent' : colors.track;
-  return (
-    <View style={[styles.tile, { backgroundColor: fill }, tile === 'missed' && styles.tileMissed]}>
-      {tile === 'missed' ? <Text style={styles.tileX}>×</Text> : null}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.background,
@@ -101,11 +116,19 @@ const styles = StyleSheet.create({
   },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   meta: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.muted },
-  eyebrow: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 0.8, textTransform: 'uppercase', color: colors.muted },
+  hero: { alignItems: 'center', gap: 6 },
+  legend: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, textAlign: 'center' },
+  eyebrow: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 13,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    color: colors.muted,
+    marginTop: 4,
+  },
   big: { fontFamily: fonts.displayBold, fontSize: 56, lineHeight: 62, letterSpacing: -1.6, color: colors.primary },
-  line: { fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 22, color: colors.text },
+  line: { fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 22, color: colors.text, textAlign: 'center' },
   pill: {
-    alignSelf: 'flex-start',
     marginTop: 6,
     backgroundColor: colors.primarySoft,
     borderRadius: radius.pill,
@@ -125,11 +148,8 @@ const styles = StyleSheet.create({
   },
   statValue: { fontFamily: fonts.displayBold, fontSize: 22, letterSpacing: -0.4, color: colors.text },
   statLabel: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
-  strip: { flexDirection: 'row', gap: 6 },
-  day: { flex: 1, alignItems: 'center', gap: 4 },
-  tile: { alignSelf: 'stretch', height: 30, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
-  tileMissed: { borderWidth: 1.5, borderColor: colors.muted },
-  tileX: { fontFamily: fonts.bodyBold, fontSize: 18, lineHeight: 20, color: colors.muted },
+  strip: { flexDirection: 'row', justifyContent: 'space-between' },
+  day: { alignItems: 'center', gap: 2 },
   dayLetter: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.muted },
   streakRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   streak: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.text },

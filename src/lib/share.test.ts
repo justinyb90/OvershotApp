@@ -1,5 +1,5 @@
 import type { Day } from './api';
-import { cardStats, offByLabel, rankHeadline, streakLabel, tileFor, weekdayInitial } from './share';
+import { cardStats, dartAngle, dartRadius, offByLabel, rankHeadline, streakLabel, tileFor, weekdayInitial } from './share';
 
 const day = (over: Partial<Day> = {}): Day => ({
   main_finished: true,
@@ -57,9 +57,8 @@ describe('offByLabel', () => {
 });
 
 describe('tileFor', () => {
-  it('marks close days, played days, misses and empty days', () => {
-    expect(tileFor({ date: '2026-12-18', status: 'answered', off_pct: 5 })).toBe('close');
-    expect(tileFor({ date: '2026-12-18', status: 'answered', off_pct: 5.1 })).toBe('played');
+  it('marks played days, misses and empty days', () => {
+    expect(tileFor({ date: '2026-12-18', status: 'answered', off_pct: 5 })).toBe('played');
     expect(tileFor({ date: '2026-12-18', status: 'timed_out', off_pct: null })).toBe('missed');
     expect(tileFor({ date: '2026-12-18', status: 'forfeited', off_pct: null })).toBe('missed');
     expect(tileFor({ date: '2026-12-18', status: null, off_pct: null })).toBe('none');
@@ -89,5 +88,22 @@ describe('cardStats', () => {
       { label: 'Score', value: '0' },
       { label: 'Speed', value: '–' },
     ]);
+  });
+});
+
+describe('dartRadius', () => {
+  it('puts a bullseye in the center and each ring edge on its ring', () => {
+    expect(dartRadius(0)).toBe(0);
+    expect(dartRadius(5)).toBeCloseTo(0.24);
+    expect(dartRadius(15)).toBeCloseTo(0.56);
+    expect(dartRadius(30)).toBeCloseTo(1);
+    expect(dartRadius(10)).toBeCloseTo(0.4);
+  });
+  it('lands just outside the target on a miss by 30+', () => {
+    expect(dartRadius(31)).toBe(1.14);
+    expect(dartRadius(90)).toBe(1.14);
+  });
+  it('gives each throw its own angle', () => {
+    expect(new Set([0, 1, 2].map(dartAngle)).size).toBe(3);
   });
 });

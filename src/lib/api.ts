@@ -97,6 +97,8 @@ export type ShareCard = {
   streak: number;
   /** The last 7 game days, oldest first. off_pct = how far off, in percent of the slider range. */
   week: { date: string; status: AttemptStatus | null; off_pct: number | null }[];
+  /** Today's finished throws: the main question (position 0) and any follow-ups played. */
+  throws: { position: number; status: AttemptStatus; off_pct: number | null }[];
   day: Day;
 };
 
@@ -196,6 +198,7 @@ export const api = {
       seconds: num(c.seconds),
       percentile: num(c.percentile),
       week: c.week.map((d) => ({ ...d, off_pct: num(d.off_pct) })),
+      throws: (c.throws ?? []).map((t) => ({ ...t, position: Number(t.position), off_pct: num(t.off_pct) })),
       day: normalizeDay(c.day),
     };
   },

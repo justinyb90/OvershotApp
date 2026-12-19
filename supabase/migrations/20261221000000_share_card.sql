@@ -4,7 +4,8 @@
 -- after 20261220000000_follow_ups.sql. It only adds functions; no table changes.
 --
 -- get_share_card() returns what the card shows: how the main question went (off by, speed, rank among
--- today's players), the day total with follow-ups, the streak and the last 7 days.
+-- today's players), how far off each of today's throws landed, the day total with follow-ups, the streak and
+-- the last 7 days.
 -- It never returns question text, the real number or the guess, so the card can't spoil the day for anyone,
 -- and it refuses until the caller has finished today's main question.
 
@@ -34,6 +35,7 @@ declare
   q public.questions;
   r record;
   week json;
+  throws json;
 begin
   if uid is null then raise exception 'not_signed_in'; end if;
   perform public.expire_stale_attempts(uid);
@@ -56,6 +58,18 @@ begin
                         limit 1) m on true
     left join public.questions mq on mq.id = m.question_id;
 
+  -- Today's throws at the target: the main question (0) and the follow-ups played so far (1, 2).
+  select coalesce(json_agg(json_build_object(
+           'position', x.position,
+           'status', x.status,
+           'off_pct', case when x.status = 'answered'
+                           then round(abs(x.guess - xq.answer) * 100 / nullif(xq.max - xq.min, 0), 1) end)
+         order by x.position), '[]'::json)
+    into throws
+    from public.attempts x
+    join public.questions xq on xq.id = x.question_id
+   where x.user_id = uid and x.game_date = today and x.status not in ('passed', 'in_progress');
+
   return json_build_object(
     'question_number', q.number,
     'game_date', today,
@@ -71,6 +85,7 @@ begin
     'final', false,
     'streak', public.streak_through(uid, today),
     'week', week,
+    'throws', throws,
     'day', public.day_json(uid, today)
   );
 end;
