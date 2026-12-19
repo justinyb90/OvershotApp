@@ -22,7 +22,7 @@ Everything not marked is Justin's decision.
 A daily mobile game. Each day every player gets the same question with a numeric answer, usually a percentage, from real
 polling or official data. You guess using a slider, then see the real number and how far off you were.
 The goal is to correct common misperceptions held by people on all sides of politics and social issues.
-Dec 18: Justin wants neutral topics for now, so no reveal reads as a political point (see section 9).
+Dec 19: Justin wants it niche and pointed: controversial, meaningful numbers that correct people wherever they sit (see section 9).
 It should feel like Wordle or BeReal, not a civics lesson.
 
 - **Name:** Overshot
@@ -328,8 +328,11 @@ A daily Supabase cron job at the drop time publishes the day's question (`publis
 - Target about **90 questions (3 months)** before launch.
 - **[GUESS]** Load the bank from `content/questions.csv` with a local script using the service key; schedule at least 14 days ahead;
   show a friendly "No question today" state if a date is missing; never run two questions on the same topic in a row.
-- **Neutral topics only** (Justin, Dec 18): no questions on hot-button issues (immigration, guns, abortion, religion, sexuality,
-  taxes on the rich, foreign aid, climate, crime, vaccines). Batch 1 was revised on Dec 18 to replace those; see `question-bank.md`.
+- **Controversial, balanced topics** (Justin, Dec 19; replaces the Dec 18 "neutral only" rule): meaningful U.S. numbers people
+  argue about and get wrong (immigration, guns, taxes, budget, abortion, identity, climate, money, generations). No trivia.
+  Word every question neutrally (e.g. "don't have legal status", not "unauthorized"). Tag each question internally with who
+  tends to miss it (R, L, Gen, $, All) and keep the tally balanced; tags are never shown in the app. No crime-by-race questions.
+  See `question-bank.md`.
 - **Follow-ups:** every main question needs 2 approved follow-ups on its topic before its date is scheduled.
   Rules and workflow in `follow-up-plan.md`. 90 days of play = 90 main + 180 follow-ups.
 - Keep wording neutral, with the same verb style for every topic. #13 is a "guess what the public thinks" question and could become its own category.
