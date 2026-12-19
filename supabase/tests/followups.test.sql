@@ -1,5 +1,5 @@
 -- Stage 6 follow-up checks. Runs at the end of stage2.test.sql (players A, B and C have finished the main question:
--- A guessed 75 vs 65.3, B guessed 65, C timed out).
+-- A guessed 25.1 vs 15.4, B guessed 15, C timed out).
 \set ON_ERROR_STOP on
 reset role;
 
@@ -34,10 +34,10 @@ select public.save_profile('Player D', true);
 select pg_temp.expect_error('select public.start_followup(1)', 'main_not_finished');
 do $$ declare d json := public.get_today()->'day'; begin
   assert (d->>'followup_count')::int = 2 and (d->>'main_finished')::boolean = false, d::text;
-  assert d::text not like '%under 35%' and d::text not like '%37.5%', 'no follow-up text or answer: ' || d::text;
+  assert d::text not like '%naturalized%', 'no follow-up text or answer: ' || d::text;
 end $$;
 
--- Player A (main: 75 vs 65.3, off by 9.7 -> accuracy 45.8 -> 1.5x).
+-- Player A (main: 25.1 vs 15.4, off by 9.7 -> accuracy 45.8 -> 1.5x).
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 do $$ declare d json := public.get_today()->'day'; begin
   assert (d->>'main_finished')::boolean and (d->>'multiplier')::numeric = 1.5, d::text;
@@ -48,9 +48,9 @@ select pg_temp.expect_error('select public.start_followup(2)', 'previous_not_fin
 select pg_temp.expect_error('select public.start_followup(3)', 'no_followup');
 create temp table f1 as select public.start_followup(1) as j;
 do $$ declare j json := (select j from f1); begin
-  assert j->'question'->>'text' like '%under 35%', j::text;
+  assert j->'question'->>'text' like '%naturalized%', j::text;
   assert (j->>'multiplier')::numeric = 1.5 and (j->>'position')::int = 1 and (j->>'followup_count')::int = 2, j::text;
-  assert j::text not like '%37.5%' and j::text not like '%answer"%' and j::text not like '%source%', 'answer leaked: ' || j::text;
+  assert j::text not like '%answer"%' and j::text not like '%source%', 'answer leaked: ' || j::text;
 end $$;
 select pg_temp.expect_error('select public.start_followup(1)', 'already_played');
 select pg_temp.expect_error('select public.get_reveal(1)', 'not_finished');
@@ -58,16 +58,16 @@ select pg_temp.expect_error('select public.get_reveal(1)', 'not_finished');
 select pg_temp.expect_error('select public.start_attempt()', 'already_played');
 
 -- Exact answer, instantly: score 120 (unrounded just under) x 1.5 -> 180 points. No ranking for follow-ups.
-do $$ declare r json := public.lock_attempt(((select j from f1)->>'attempt_id')::uuid, 37.5); begin
+do $$ declare r json := public.lock_attempt(((select j from f1)->>'attempt_id')::uuid, 46); begin
   assert r->>'status' = 'answered' and (r->>'position')::int = 1, r::text;
   assert (r->>'points')::int between 179 and 180 and (r->>'multiplier')::numeric = 1.5, r::text;
   assert r->>'percentile' is null and r->>'rank' is null, r::text;
-  assert (r->'question'->>'answer')::numeric = 37.5 and (r->'question'->>'number')::int = 1, r::text;
+  assert (r->'question'->>'answer')::numeric = 46 and (r->'question'->>'number')::int = 1, r::text;
   assert (r->'day'->>'day_total')::int = 55 + (r->>'points')::int, r::text;
 end $$;
 -- Second lock doesn't change it.
 do $$ declare r json := public.lock_attempt(((select j from f1)->>'attempt_id')::uuid, 0); begin
-  assert (r->>'guess')::numeric = 37.5, r::text;
+  assert (r->>'guess')::numeric = 46, r::text;
 end $$;
 
 -- Follow-up 2 runs out of time: 0 points, main result untouched.

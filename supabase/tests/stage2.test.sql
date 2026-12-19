@@ -51,35 +51,35 @@ select public.save_profile('Player A', true);
 do $$ declare t json := public.get_today(); begin
   assert t->>'question_number' = '1', 'question 1 today';
   assert t->>'attempt_status' is null;
-  assert t::text not like '%own their home%' and t::text not like '%65.3%', 'no text/answer in get_today';
+  assert t::text not like '%born in another country%' and t::text not like '%15.4%', 'no text/answer in get_today';
 end $$;
 
 -- Start: question text, but never the answer.
 create temp table s_a as select public.start_attempt() as j;
 grant all on s_a to authenticated;
 do $$ declare j json := (select j from s_a); begin
-  assert j->'question'->>'text' like '%own their home%';
-  assert j::text not like '%65.3%' and j::text not like '%69.2%' and j::text not like '%answer"%' and j::text not like '%source%', 'answer leaked: ' || j::text;
+  assert j->'question'->>'text' like '%born in another country%';
+  assert j::text not like '%15.4%' and j::text not like '%15.8%' and j::text not like '%answer"%' and j::text not like '%source%', 'answer leaked: ' || j::text;
 end $$;
 select pg_temp.expect_error('select public.get_reveal()', 'not_finished');
 select pg_temp.expect_error('select public.start_attempt()', 'already_played');
 
--- Lock: server-timed. Guess 75 vs 65.3, ~0 s -> accuracy 100*(1-9.7/30)^2 = 45.8, bonus round(20*1*0.458)=9, score 55.
-do $$ declare r json := public.lock_attempt(((select j from s_a)->>'attempt_id')::uuid, 75); begin
+-- Lock: server-timed. Guess 25.1 vs 15.4, ~0 s -> accuracy 100*(1-9.7/30)^2 = 45.8, bonus round(20*1*0.458)=9, score 55.
+do $$ declare r json := public.lock_attempt(((select j from s_a)->>'attempt_id')::uuid, 25.1); begin
   assert r->>'status' = 'answered', r::text;
   assert (r->>'score')::int = 55, 'score ' || (r->>'score');
-  assert (r->'question'->>'answer')::numeric = 65.3;
+  assert (r->'question'->>'answer')::numeric = 15.4;
   assert (r->>'players')::int = 1 and (r->>'rank')::int = 1;
 end $$;
 -- Second lock doesn't change the result; second start is refused.
-do $$ declare r json := public.lock_attempt(((select j from s_a)->>'attempt_id')::uuid, 65); begin
-  assert (r->>'guess')::numeric = 75 and (r->>'score')::int = 55;
+do $$ declare r json := public.lock_attempt(((select j from s_a)->>'attempt_id')::uuid, 15); begin
+  assert (r->>'guess')::numeric = 25.1 and (r->>'score')::int = 55;
 end $$;
 select pg_temp.expect_error('select public.start_attempt()', 'already_played');
 do $$ begin assert (public.get_reveal()->>'score')::int = 55; end $$;
 -- The reveal carries the hook line.
 do $$ declare q json := public.get_reveal()->'question'; begin
-  assert q->>'hook' = 'The peak was 69.2% in 2004.', q::text;
+  assert q->>'hook' = 'Down from a recent high of 15.8% in January 2025.', q::text;
 end $$;
 -- The unrounded score used for ranking is saved (accuracy 45.8 + bonus just under 9.2).
 do $$ begin assert (select score_exact from public.attempts) between 54.8 and 55.0; end $$;
@@ -91,7 +91,7 @@ select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
 select public.save_profile('Player B', true);
 do $$ begin assert (select count(*) from public.attempts) = 0, 'B must not see A''s attempt'; end $$;
 create temp table s_b as select public.start_attempt() as j;
-do $$ declare r json := public.lock_attempt(((select j from s_b)->>'attempt_id')::uuid, 65); begin
+do $$ declare r json := public.lock_attempt(((select j from s_b)->>'attempt_id')::uuid, 15); begin
   assert (r->>'rank')::int = 1 and (r->>'players')::int = 2 and (r->>'percentile')::numeric = 50, r::text;
 end $$;
 -- B can't lock A's attempt.
@@ -119,14 +119,14 @@ update public.attempts set status = 'in_progress', locked_at = null, score = nul
 set role authenticated;
 do $$ begin assert public.get_today()->>'attempt_status' = 'timed_out'; end $$;
 
--- Seed: batch 2 follows batch 1 one day at a time, every batch 2 question has a hook,
+-- Seed: batch 2 follows batch 1 one day at a time, hooks are loaded (v3: 12 of 16 in batch 2 have one),
 -- and running the seed again adds nothing.
 reset role;
 do $$ declare n int; d int; h int; begin
   select count(*), count(distinct publish_date), max(publish_date) - min(publish_date) + 1
     into n, d, h from public.questions where not is_backup and position = 0;
   assert n = 29 and d = 29 and h = 29, format('%s questions, %s dates, %s-day span', n, d, h);
-  assert (select count(*) from public.questions where number > 13 and hook is not null) = 16;
+  assert (select count(*) from public.questions where number > 13 and hook is not null) = 12;
 end $$;
 \i supabase/seed.sql
 do $$ begin assert (select count(*) from public.questions) = 29 + 58; end $$;

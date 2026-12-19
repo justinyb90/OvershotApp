@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 18,
   },
-  primary: { backgroundColor: colors.primary },
+  primary: { backgroundColor: colors.primaryFill },
   secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   disabled: { backgroundColor: colors.disabled },
   label: { fontFamily: fonts.bodyBold, fontSize: 17 },

@@ -22,7 +22,7 @@ Everything not marked is Justin's decision.
 A daily mobile game. Each day every player gets the same question with a numeric answer, usually a percentage, from real
 polling or official data. You guess using a slider, then see the real number and how far off you were.
 The goal is to correct common misperceptions held by people on all sides of politics and social issues.
-Dec 18: Justin wants neutral topics for now, so no reveal reads as a political point (see section 9).
+Dec 19: Justin wants it niche and pointed: controversial, meaningful numbers that correct people wherever they sit (see section 9).
 It should feel like Wordle or BeReal, not a civics lesson.
 
 - **Name:** Overshot
@@ -36,7 +36,8 @@ It should feel like Wordle or BeReal, not a civics lesson.
    **Never use "gut"** anywhere in branding, UI copy or docs (Justin, Dec 14). Say "your guess" / "your answer".
 2. **Never label users by political bias.** Score and compare on accuracy only. No political-lean labels anywhere.
 3. **Never ask for political affiliation** (sensitive data under California privacy law).
-4. **No red/blue political colors.** A dark navy base is fine (Justin, Dec 18); never red, and never color-code sides. See section 10.
+4. **Red, white and navy is a flag look, never a party code** (Justin, Dec 19). Red marks your own guess and actions;
+   never use red vs. blue to stand for sides or groups. See section 10.
 5. **One honest attempt per day.** Only the first locked answer counts. No retries.
 6. **Every question shows its source** (name, year, link) on the reveal.
 7. 13+ age rating. Minimal data collection.
@@ -328,8 +329,11 @@ A daily Supabase cron job at the drop time publishes the day's question (`publis
 - Target about **90 questions (3 months)** before launch.
 - **[GUESS]** Load the bank from `content/questions.csv` with a local script using the service key; schedule at least 14 days ahead;
   show a friendly "No question today" state if a date is missing; never run two questions on the same topic in a row.
-- **Neutral topics only** (Justin, Dec 18): no questions on hot-button issues (immigration, guns, abortion, religion, sexuality,
-  taxes on the rich, foreign aid, climate, crime, vaccines). Batch 1 was revised on Dec 18 to replace those; see `question-bank.md`.
+- **Controversial, balanced topics** (Justin, Dec 19; replaces the Dec 18 "neutral only" rule): meaningful U.S. numbers people
+  argue about and get wrong (immigration, guns, taxes, budget, abortion, identity, climate, money, generations). No trivia.
+  Word every question neutrally (e.g. "don't have legal status", not "unauthorized"). Tag each question internally with who
+  tends to miss it (R, L, Gen, $, All) and keep the tally balanced; tags are never shown in the app. No crime-by-race questions.
+  See `question-bank.md`.
 - **Follow-ups:** every main question needs 2 approved follow-ups on its topic before its date is scheduled.
   Rules and workflow in `follow-up-plan.md`. 90 days of play = 90 main + 180 follow-ups.
 - Keep wording neutral, with the same verb style for every topic. #13 is a "guess what the public thinks" question and could become its own category.
@@ -339,17 +343,17 @@ A daily Supabase cron job at the drop time publishes the day's question (`publis
 ## 10. Visual design
 
 Justin, Dec 14: after trying a light playful look (too childish) and a light off-white one with a purple accent, he preferred the
-original dark amber/mint look. Justin, Dec 18: asked for a navy/red/white flag look, then chose **navy and amber** as the more
-neutral version (red on navy read too much like party colors). No purple, no red.
+original dark amber/mint look. Justin, Dec 18-19: tried navy and amber, then chose **navy and red** (American-flag look) on purpose,
+to make the app feel niche rather than generic. No purple.
 
 - Dark navy: background `#0B1730`, cards `#14223F` with a `#24365E` border, text `#F4F2EC`, muted text `#A9B4CC`.
-  Navy is the only blue and there is no red, so no color pairing reads as a party.
-- Accent **amber `#FFC23D`** (primary buttons with navy text, your guess, timer, "Prove it.");
-  **white `#FFFFFF`** for the real number. Tints for chips and pills: amber `#3A3120`, navy `#1F3566`.
+- Accent **red**: bright `#FF5C6C` for text and strokes on navy (your guess, timer, "Prove it.", links, the logo line);
+  deep flag red `#C8102E` for filled buttons, slider fill and checkboxes, with white text.
+  **White `#FFFFFF`** for the real number. Tints for chips and pills: red `#3A1826` (text `#FF8A95`), navy `#1F3566`.
 - Font: **Plus Jakarta Sans** throughout (ExtraBold headings and big numbers, Medium/SemiBold body): friendlier than Space Grotesk.
 - Shapes: rounded corners (14–20), flat buttons, small pill labels, generous spacing. No emoji decorations.
 - Reveal shows a short, encouraging reaction pill ("Bullseye", "So close", "Not bad", "Surprised?"), never shaming copy.
-- Logo: a target with an amber line shooting past it.
+- Logo: white target rings with a red line shooting past it, on navy.
 - Touch targets ≥ 44 px; text contrast ≥ 4.5:1 (checked for every text/background pair in `src/theme.ts`).
 - Put these in one `src/theme.ts`; don't hard-code colors in screens.
 

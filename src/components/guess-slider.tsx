@@ -80,7 +80,7 @@ export function GuessSlider({ value, min, max, onChange, accessibilityLabel }: P
 const styles = StyleSheet.create({
   hit: { height: minTouch + 16, justifyContent: 'center' },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.track, overflow: 'hidden' },
-  fill: { height: 8, backgroundColor: colors.primary },
+  fill: { height: 8, backgroundColor: colors.primaryFill },
   thumb: {
     position: 'absolute',
     width: THUMB,
