@@ -79,6 +79,27 @@ export type Reveal = {
   day: Day;
 };
 
+/** What the share card shows (get_share_card). Never the question text, the real number or the guess. */
+export type ShareCard = {
+  question_number: number;
+  game_date: string;
+  status: AttemptStatus;
+  /** How far off the main guess was, in the question's unit. null after a miss. */
+  off_by: number | null;
+  unit: string;
+  seconds: number | null;
+  score: number;
+  percentile: number | null;
+  rank: number | null;
+  players: number;
+  final: boolean;
+  /** Consecutive answered days ending today. */
+  streak: number;
+  /** The last 7 game days, oldest first. off_pct = how far off, in percent of the slider range. */
+  week: { date: string; status: AttemptStatus | null; off_pct: number | null }[];
+  day: Day;
+};
+
 /** Error codes raised by the database functions. */
 export type GameErrorCode =
   | 'not_signed_in'
@@ -166,6 +187,18 @@ export const api = {
     normalizeReveal(await call<Reveal>('lock_attempt', { p_attempt_id: attemptId, p_guess: guess })),
   /** Today's finished result: the main question (0) or a follow-up (1, 2). */
   getReveal: async (position = 0) => normalizeReveal(await call<Reveal>('get_reveal', { p_position: position })),
+  /** Today's share card. Throws not_finished until the main question is done. */
+  getShareCard: async (): Promise<ShareCard> => {
+    const c = await call<ShareCard>('get_share_card');
+    return {
+      ...c,
+      off_by: num(c.off_by),
+      seconds: num(c.seconds),
+      percentile: num(c.percentile),
+      week: c.week.map((d) => ({ ...d, off_pct: num(d.off_pct) })),
+      day: normalizeDay(c.day),
+    };
+  },
 };
 
 function normalizeStarted(s: StartedAttempt): StartedAttempt {

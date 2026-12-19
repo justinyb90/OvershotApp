@@ -101,3 +101,4 @@ select pg_temp.expect_error('select public.start_followup(1)', 'permission denie
 reset role;
 
 \echo 'follow-up SQL tests passed'
+\i supabase/tests/share.test.sql
