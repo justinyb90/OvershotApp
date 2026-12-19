@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  boxOn: { backgroundColor: colors.primaryFill, borderColor: colors.primaryFill },
   tick: { fontFamily: fonts.bodyHeavy, fontSize: 16, color: colors.onPrimary },
   label: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.text },
 });

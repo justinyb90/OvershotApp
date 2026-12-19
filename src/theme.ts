@@ -1,6 +1,6 @@
 // Overshot design tokens (CLAUDE.md section 10). Screens import from here; no hard-coded colors.
-// Navy and amber (Justin, Dec 18): the original amber accent on a deep navy base, with white for the real number.
-// Navy is the only blue and there is no red, so no color pairing reads as a party. Text pairs are checked for WCAG AA (4.5:1).
+// Navy and red (Justin, Dec 19): an American-flag look on a deep navy base, white text, red accents, white for the real number.
+// Red marks your own guess and actions only; red vs. navy never stands for sides. Text pairs are checked for WCAG AA (4.5:1).
 
 export const colors = {
   background: '#0B1730',
@@ -12,12 +12,15 @@ export const colors = {
   text: '#F4F2EC',
   muted: '#A9B4CC',
 
-  /** Amber: primary buttons, your guess, the timer. */
-  primary: '#FFC23D',
-  /** Lighter amber for text on the amber tint. */
-  primaryDeep: '#FFD26B',
-  primarySoft: '#3A3120',
-  onPrimary: '#0B1730',
+  /** Bright red: your guess, the timer, "Prove it.", links. Use as text or strokes on navy. */
+  primary: '#FF5C6C',
+  /** Deep flag red: filled buttons, slider fill, checked boxes (white text on it). */
+  primaryFill: '#C8102E',
+  /** Lighter red for text on the red tint. */
+  primaryDeep: '#FF8A95',
+  primarySoft: '#3A1826',
+  /** Text on primaryFill. */
+  onPrimary: '#FFFFFF',
 
   /** White: the real number, close answers. */
   answer: '#FFFFFF',
