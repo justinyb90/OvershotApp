@@ -60,6 +60,7 @@ button.quiet { background: none; box-shadow: none; color: var(--muted); font-siz
 .score { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .pill { background: #3A1826; color: #FF8A95; font-weight: 700; font-size: 14px; padding: 5px 12px; }
 .card { display: grid; gap: 12px; }
+.mine { display: grid; gap: inherit; align-content: start; }
 .end .card { background: var(--card); padding: 16px; }
 .nums { display: flex; justify-content: space-between; align-items: end; }
 .nums div { font-size: 14px; color: var(--muted); font-weight: 600; }
@@ -80,3 +81,11 @@ button.quiet { background: none; box-shadow: none; color: var(--muted); font-siz
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 }
 @media (max-height: 640px) { #stage { flex-basis: 115px; min-height: 0; } .aim output { font-size: 44px; } #panel { gap: 8px; padding: 12px; } h2 { font-size: 21px; } }
+/* Wide screens: the scorecard sits beside the numbers. */
+@media (min-width: 860px) {
+  #app.end { max-width: 960px; }
+  .end #panel { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 16px 24px; padding: 24px; }
+  .end #panel > h2, .end #panel > .quiet { grid-column: 1 / -1; }
+  .mine { gap: 14px; }
+  .end .card { align-content: space-between; padding: 20px; }
+}

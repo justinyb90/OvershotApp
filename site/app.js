@@ -204,10 +204,12 @@ async function finale() {
   const max = rs.length * MAX_SHOT;
   show(`
     <h2>Your scorecard</h2>
+    <div class="mine">
     <img id="card" alt="Scorecard: ${rs.map((r, i) => `arrow ${i + 1}, ${offByText(r).toLowerCase()}`).join('; ')}. ${total} of ${max} points.">
     <div class="pair"><button class="go" id="share">Share card</button><button id="copy">Copy as text</button></div>
     <p class="small soft" id="msg" role="status"></p>
     <p class="small soft">The card doesn’t show the topic or the answers, so friends can still play.</p>
+    </div>
     <div class="card">
       <h3>What the numbers say</h3>
       ${gapLine(rs)}
