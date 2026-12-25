@@ -1,8 +1,8 @@
 import { drawCard } from './card.js';
 import { BOARD_EDGE, MAX_SHOT, SHOT_SECONDS, offByText, resultFor, resultText, totalScore } from './logic.js';
 import { record, startReplay } from './record.js';
-import { round } from './round.js';
 import { createScene, pixelLogo } from './scene.js';
+import { refresh, round } from './today.js';
 
 const COUNT = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 const arrows = round.guesses.length;
@@ -18,6 +18,8 @@ const scene = createScene($('scene'), $('stage'), { calm });
 /** Finished shots. The yes/no answer isn't kept on the device: it lives in `opinion` until the page closes. */
 let shots = load();
 let opinion = null;
+/** On the home screen or the scorecard, where swapping in a new day's round interrupts nothing. */
+let resting = false;
 
 function load() {
   try {
@@ -38,7 +40,8 @@ function save() {
 const results = () => shots.map((s, i) => resultFor(s, round.guesses[i]));
 
 /** Swaps the panel, points the camera, and moves focus to the heading for screen readers. */
-function show(html, { progress = '', board = false, end = false } = {}) {
+function show(html, { progress = '', board = false, end = false, rest = false } = {}) {
+  resting = rest;
   panel.innerHTML = html;
   $('progress').textContent = progress;
   $('app').className = end ? 'end' : '';
@@ -54,7 +57,7 @@ function home() {
     <h1>${TAGLINE}</h1>
     <p>One topic. ${COUNT[arrows]} arrows. Guess the real numbers: the closer you are, the nearer you land to the bullseye.</p>
     <button class="go" id="start">I’m ready</button>
-    <p class="soft small">Takes about two minutes. Stay on this page while you play. ${PRIVACY}</p>`, { progress: round.label });
+    <p class="soft small">Takes about two minutes. Stay on this page while you play. ${PRIVACY}</p>`, { progress: round.label, rest: true });
   $('start').onclick = ask;
 }
 
@@ -213,6 +216,7 @@ async function finale() {
     <div class="pair"><button class="go" id="share">Share card</button><button id="copy">Copy as text</button></div>
     <p class="small soft" id="msg" role="status"></p>
     <p class="small soft">The card doesn’t show the topic or the answers, so friends can still play.</p>
+    ${round.more ? '<p><strong>New topic at midnight Eastern.</strong></p>' : ''}
     </div>
     <div class="card">
       <h3>What the numbers say</h3>
@@ -220,11 +224,11 @@ async function finale() {
       ${round.guesses.map((q, i) => `<div class="row"><div><span>${q.short}</span><span>${q.answer}%</span></div>${bar(q.answer, rs[i].guess)}</div>`).join('')}
       <p class="small soft">White bar: the real number. Red mark: your guess.</p>
       <p class="small soft">${round.footnote}</p>
-      <p class="small soft">Sources: ${[...new Set(round.guesses.map((q) => q.source))].map(sourceLink).join('; ')}</p>
+      <p class="small soft">Sources: ${[...new Set(round.guesses.map((q) => sourceLink(q.source)))].join('; ')}</p>
       <p class="small soft">An arrow misses the board at ${BOARD_EDGE} or more points off. Faster close shots earn up to 20 extra points.</p>
     </div>
     <button class="quiet" id="reset">Play again (test version only)</button>
-    <p class="small foot">${PRIVACY}</p>`, { progress: round.label, end: true });
+    <p class="small foot">${PRIVACY}</p>`, { progress: round.label, end: true, rest: true });
 
   $('reset').onclick = () => {
     shots = [];
@@ -285,6 +289,7 @@ async function shareCard(blob) {
 let downloads = null;
 self.claude?.use?.('downloads').then((d) => (downloads = d), () => {});
 
+document.addEventListener('visibilitychange', () => !document.hidden && resting && refresh());
 $('logo').prepend(pixelLogo());
 if (shots.length === round.guesses.length) finale();
 else if (shots.length) reveal(shots.length - 1);

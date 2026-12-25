@@ -1,7 +1,6 @@
 /* global describe, it, expect */
 import cases from '../src/lib/scoring-cases.json';
 import { MAX_SHOT, RINGS, landingRadius, resultFor, resultText, ringFor, scoreGuess, titleFor, totalScore } from './logic';
-import { round } from './round';
 
 describe('scoring matches the app', () => {
   it.each(cases)('guess $guess vs $actual at $seconds s', (c) => {
@@ -36,7 +35,7 @@ describe('where arrows land', () => {
 });
 
 describe('results', () => {
-  const [a, b, c] = round.guesses;
+  const [a, b, c] = [{ answer: 91 }, { answer: 50 }, { answer: 27 }];
   const results = [
     resultFor({ status: 'hit', guess: 91, seconds: 0 }, a),
     resultFor({ status: 'hit', guess: 20, seconds: 2 }, b),
@@ -47,8 +46,8 @@ describe('results', () => {
     expect(totalScore(results)).toBe(120);
   });
   it('keeps the topic and the answers out of the shared text', () => {
-    const text = resultText(results, round.label, 'Think you know? Prove it.');
-    expect(text).toBe('Overshot, test round 1\nArrow 1: spot on\nArrow 2: off by 30\nArrow 3: no shot\n120 of 360 points\nThink you know? Prove it.\nhttps://overshotapp.com');
+    const text = resultText(results, 'Round 2', 'Think you know? Prove it.');
+    expect(text).toBe('Overshot, round 2\nArrow 1: spot on\nArrow 2: off by 30\nArrow 3: no shot\n120 of 360 points\nThink you know? Prove it.\nhttps://overshotapp.com');
     expect(text).not.toMatch(/immigra|democrat|republican|%/i);
   });
   it('names every score level', () => {
