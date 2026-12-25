@@ -1,7 +1,7 @@
 // The web game's server code: hands out the day's round and saves answers anonymously. Everything else is a static file from site/.
 // The player's IP address is used only to limit request rates and is never saved.
 import { SHOT_SECONDS } from '../site/logic.js';
-import { roundFor, startedRounds } from './rounds.js';
+import { playerDay, roundFor, startedRounds } from './rounds.js';
 
 const MAX_BODY = 500;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -45,8 +45,11 @@ async function saveAnswer(request, env) {
 
 const worker = {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
-    if (pathname === '/api/round') return Response.json(roundFor(new Date()), { headers: { 'Cache-Control': 'no-store' } });
+    const { pathname, searchParams } = new URL(request.url);
+    if (pathname === '/api/round') {
+      const day = playerDay(searchParams.get('day'), new Date());
+      return Response.json(roundFor(day), { headers: { 'Cache-Control': 'no-store' } });
+    }
     if (pathname === '/api/answer') return saveAnswer(request, env);
     return new Response('Not found', { status: 404 });
   },

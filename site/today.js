@@ -1,8 +1,14 @@
 // Today's round, from the server (worker/index.js). Its answers come with it, so they can be read in the browser's tools,
 // but later rounds never leave the server.
 
+/** The date where the player is, as YYYY-MM-DD: rounds change at their own midnight. */
+function localDay() {
+  const d = new Date();
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+}
+
 async function load() {
-  const response = await fetch('/api/round', { cache: 'no-store' });
+  const response = await fetch(`/api/round?day=${localDay()}`, { cache: 'no-store' });
   if (!response.ok) throw new Error(`Round request failed: ${response.status}`);
   return response.json();
 }

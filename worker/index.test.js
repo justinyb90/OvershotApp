@@ -1,9 +1,9 @@
 /* global describe, it, expect */
 import worker, { parseAnswer } from './index';
-import { gameDay, roundFor, rounds, startedRounds } from './rounds';
+import { playerDay, roundFor, rounds, startedRounds } from './rounds';
 
 const play = '3f0c1b52-8a7e-4d11-9c55-0123456789ab';
-const day2 = new Date('2026-12-26T18:00:00Z');
+const day2 = new Date('2026-12-26T08:00:00Z');
 const parse = (a) => parseAnswer(JSON.stringify({ play, round: 'test-1', ...a }), day2);
 
 describe('parseAnswer', () => {
@@ -40,22 +40,29 @@ describe('parseAnswer', () => {
 });
 
 describe('the daily round', () => {
-  it('changes at midnight Eastern', () => {
-    expect(gameDay(new Date('2026-12-26T04:59:59Z'))).toBe('2026-12-25');
-    expect(gameDay(new Date('2026-12-26T05:00:00Z'))).toBe('2026-12-26');
-    expect(roundFor(new Date('2026-12-26T04:59:59Z')).id).toBe(rounds[0].id);
-    expect(roundFor(new Date('2026-12-26T05:00:00Z'))).toMatchObject({ id: rounds[1].id, label: 'Round 2', more: true });
+  const now = new Date('2026-12-26T06:00:00Z'); // 1 am in New York, 10 pm the day before in Los Angeles
+  it("follows the player's own date", () => {
+    expect(roundFor(playerDay('2026-12-26', now))).toMatchObject({ id: rounds[1].id, label: 'Round 2', more: true });
+    expect(roundFor(playerDay('2026-12-25', now)).id).toBe(rounds[0].id);
+  });
+  it('holds the date to ones that exist somewhere right now', () => {
+    expect(playerDay('2027-06-01', now)).toBe('2026-12-26');
+    expect(playerDay('2020-01-01', now)).toBe('2026-12-25');
+    expect([null, '', 'tomorrow'].map((d) => playerDay(d, now))).toEqual(Array(3).fill('2026-12-25'));
+  });
+  it('accepts answers from the first places to reach a new day', () => {
+    const early = new Date('2026-12-25T10:30:00Z'); // 12:30 am on Dec 26 at UTC+14
+    expect(startedRounds(early).at(-1).id).toBe(rounds[1].id);
   });
   it('keeps the last round up when the batch runs out', () => {
-    expect(roundFor(new Date('2028-01-01T12:00:00Z'))).toMatchObject({ id: rounds.at(-1).id, more: false });
+    expect(roundFor('2028-01-01')).toMatchObject({ id: rounds.at(-1).id, more: false });
   });
-  it('sends one round and nothing about the next', async () => {
-    const response = await worker.fetch(new Request('https://overshotapp.com/api/round'), {});
+  it('sends one round and nothing about the others', async () => {
+    const response = await worker.fetch(new Request('https://overshotapp.com/api/round?day=2020-01-01'), {});
     const body = await response.text();
     expect(response.headers.get('Cache-Control')).toBe('no-store');
-    const current = startedRounds(new Date()).at(-1).id;
-    expect(JSON.parse(body).id).toBe(current);
-    rounds.filter((r) => r.id !== current).forEach((r) => expect(body).not.toContain(r.opinion));
+    const { id } = JSON.parse(body);
+    rounds.filter((r) => r.id !== id).forEach((r) => expect(body).not.toContain(r.opinion));
   });
 });
 
