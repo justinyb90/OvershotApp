@@ -1,0 +1,6 @@
+{
+  // The web game: static files from site/, no server code.
+  "name": "overshot",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" }
+}

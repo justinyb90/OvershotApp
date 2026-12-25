@@ -1,5 +1,5 @@
 // The scorecard as a 1080 x 1350 PNG. Shows how close each arrow was, never the topic, the answers or the guesses.
-import { MAX_SHOT, offByText, titleFor, totalScore } from './logic.js';
+import { MAX_SHOT, SITE, offByText, titleFor, totalScore } from './logic.js';
 import { boardStill, pixelLogo } from './scene.js';
 
 const W = 1080;
@@ -50,6 +50,7 @@ export async function drawCard(results, label) {
     text(offByText(r), x + 155, 1188, 42, 800, '#FFFFFF', 'center');
   });
   text('Think you know? Prove it.', 60, 1302, 66, 400, '#FFFFFF', 'left', DISPLAY);
+  text(SITE, W - 60, 1298, 34, 600, '#FFFFFF', 'right');
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   return { blob, url: canvas.toDataURL('image/png') };

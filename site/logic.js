@@ -5,6 +5,8 @@ export const SHOT_SECONDS = 10;
 export const MAX_SPEED_BONUS = 20;
 /** Off by this many points or more scores 0, and the arrow misses the board. */
 export const BOARD_EDGE = 30;
+/** Shown on the scorecard, so anyone who sees one can find the game. */
+export const SITE = 'overshotapp.com';
 export const MAX_SHOT = 100 + MAX_SPEED_BONUS;
 
 /** Rings from the center out: `within` = off by at most this many points, `r` = share of the board's radius. */
@@ -75,5 +77,6 @@ export function resultText(results, label, tagline) {
     ...results.map((r, i) => `Arrow ${i + 1}: ${offByText(r).toLowerCase()}`),
     `${totalScore(results)} of ${results.length * MAX_SHOT} points`,
     tagline,
+    `https://${SITE}`,
   ].join('\n');
 }

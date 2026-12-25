@@ -5,6 +5,9 @@ on the same topic (two parties, one hard number), an archery target, and a share
 No build step, no accounts, no backend. The yes/no answer stays in memory; only the guesses are kept, in the
 player's own browser.
 
+It's hosted as the Cloudflare Worker `overshot` (static files only, see `wrangler.jsonc`) at overshotapp.com.
+Deploy: `npx wrangler deploy`.
+
 Run it: `npx serve site` (or any static server), then open the address it prints. Tests: `npm test`.
 
 - `round.js`: the questions, answers and sources. Swap this file to try another topic.

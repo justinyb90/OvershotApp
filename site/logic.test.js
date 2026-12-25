@@ -48,7 +48,7 @@ describe('results', () => {
   });
   it('keeps the topic and the answers out of the shared text', () => {
     const text = resultText(results, round.label, 'Think you know? Prove it.');
-    expect(text).toBe('Overshot, test round 1\nArrow 1: spot on\nArrow 2: off by 30\nArrow 3: no shot\n120 of 360 points\nThink you know? Prove it.');
+    expect(text).toBe('Overshot, test round 1\nArrow 1: spot on\nArrow 2: off by 30\nArrow 3: no shot\n120 of 360 points\nThink you know? Prove it.\nhttps://overshotapp.com');
     expect(text).not.toMatch(/immigra|democrat|republican|%/i);
   });
   it('names every score level', () => {
