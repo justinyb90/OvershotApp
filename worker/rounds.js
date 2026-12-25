@@ -12,7 +12,7 @@ const GALLUP = {
 
 const immigration = {
   id: 'test-1',
-  date: '2026-12-25',
+  date: '2026-12-24',
   /** Gallup's wording: "On the whole, do you think immigration is a good thing or a bad thing for this country today?" */
   opinion: 'On the whole, is immigration a good thing for this country today?',
   guesses: [
@@ -71,7 +71,7 @@ const GUN_DEATHS = 'https://www.pewresearch.org/short-reads/2026/04/28/what-the-
 
 const guns = {
   id: 'guns-1',
-  date: '2026-12-26',
+  date: '2026-12-25',
   /** Gallup's wording: "In general, do you feel that the laws covering the sale of firearms should be made more strict, less strict, or kept as they are now?" */
   opinion: 'Should the laws on gun sales be made more strict?',
   guesses: [
@@ -120,7 +120,7 @@ const JFK_POLL = { name: 'Gallup, Oct. 2-23, 2023', url: 'https://news.gallup.co
 
 const kennedy = {
   id: 'kennedy-1',
-  date: '2026-12-27',
+  date: '2026-12-26',
   opinion: 'Was there a conspiracy to kill President John F. Kennedy?',
   guesses: [
     {
@@ -169,7 +169,7 @@ const IRS = { name: 'Tax Foundation (IRS data), tax year 2023', url: 'https://ta
 
 const taxes = {
   id: 'taxes-1',
-  date: '2026-12-28',
+  date: '2026-12-27',
   /** Gallup's wording: "Do you regard the income tax which you will have to pay this year as fair?" */
   opinion: 'Is the income tax you have to pay this year fair?',
   guesses: [
@@ -222,7 +222,7 @@ const CDC = { name: 'CDC Abortion Surveillance, 2022', url: 'https://www.cdc.gov
 
 const abortion = {
   id: 'abortion-1',
-  date: '2026-12-29',
+  date: '2026-12-28',
   /** Pew's wording: "Do you think abortion should be legal in all cases, legal in most cases, illegal in most cases, illegal in all cases?" */
   opinion: 'Should abortion be legal in all or most cases?',
   guesses: [
@@ -272,7 +272,7 @@ const EIA = { name: 'U.S. Energy Information Administration, 2025', url: 'https:
 
 const nuclear = {
   id: 'energy-1',
-  date: '2026-12-30',
+  date: '2026-12-29',
   /** Gallup's wording: "Overall, would you strongly favor, somewhat favor, somewhat oppose or strongly oppose the construction of a nuclear energy plant in your area as one of the ways to provide electricity for the U.S.?" */
   opinion: 'Would you favor building a nuclear power plant in your area?',
   guesses: [
@@ -322,7 +322,7 @@ const IDENTITY = { name: 'Gallup, 2025', url: 'https://news.gallup.com/poll/7022
 
 const marriage = {
   id: 'marriage-1',
-  date: '2026-12-31',
+  date: '2026-12-30',
   /** Gallup's wording: "Do you think marriages between same-sex couples should or should not be recognized by the law as valid, with the same rights as traditional marriages?" */
   opinion: 'Should the law recognize marriages between same-sex couples?',
   guesses: [
@@ -372,7 +372,7 @@ const UNION_RATE = { name: 'U.S. Bureau of Labor Statistics, 2025', url: 'https:
 
 const work = {
   id: 'work-1',
-  date: '2027-01-01',
+  date: '2026-12-31',
   /** Gallup's wording: "Do you approve or disapprove of labor unions?" */
   opinion: 'Do you approve of labor unions?',
   guesses: [
