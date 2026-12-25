@@ -47,12 +47,7 @@ export async function drawCard(results, label) {
     g.fillStyle = '#9E0B23';
     g.fillRect(x + 8, 1122, 294, 104);
     g.fillRect(x, 1130, 310, 88);
-    g.fillStyle = '#FFFFFF';
-    g.beginPath();
-    g.arc(x + 48, 1174, 25, 0, Math.PI * 2);
-    g.fill();
-    text(String(i + 1), x + 48, 1184, 28, 800, '#0B1730', 'center');
-    text(offByText(r), x + 90, 1187, 38, 800, '#FFFFFF');
+    text(offByText(r), x + 155, 1188, 42, 800, '#FFFFFF', 'center');
   });
   text('Think you know? Prove it.', 60, 1302, 66, 400, '#FFFFFF', 'left', DISPLAY);
 

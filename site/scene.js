@@ -195,8 +195,6 @@ function plant() {
 
 // ---- Arrows ----
 
-const DIGITS = { 1: '010110010010111', 2: '111001111100111', 3: '111001011001111' };
-
 /** Where arrow `slot` ends up: its tip, and the end of its shaft. */
 function restingPlace(slot, offBy) {
   const r = landingRadius(offBy);
@@ -210,7 +208,7 @@ function restingPlace(slot, offBy) {
   return { tip: { x, y, z: 0 }, tail: { x: x + 0.2, y: y + 0.2, z: -0.75 }, fallen: false };
 }
 
-function drawArrow(g, project, { tip, tail }, { spin = 0.5, label = 0 } = {}) {
+function drawArrow(g, project, { tip, tail }, { spin = 0.5 } = {}) {
   const at = (t, dx = 0, dy = 0) =>
     project({ x: lerp(tail.x, tip.x, t) + dx, y: lerp(tail.y, tip.y, t) + dy, z: lerp(tail.z, tip.z, t) });
   const a = at(0);
@@ -230,12 +228,6 @@ function drawArrow(g, project, { tip, tail }, { spin = 0.5, label = 0 } = {}) {
     poly(g, vane, i === 0 ? C.cream : i === 1 ? C.bright : C.red);
   }
   disc(g, a[0], a[1], Math.max(1, a[2] * 0.022), Math.max(1, a[2] * 0.022), C.cream);
-  if (label) {
-    const [x, y] = [Math.round(a[0]) + 5, Math.round(a[1]) - 5];
-    disc(g, x, y, 6.5, 6.5, C.ink);
-    disc(g, x, y, 5.5, 5.5, '#FFFFFF');
-    [...DIGITS[label]].forEach((on, i) => on === '1' && px(g, x - 1 + (i % 3), y - 2 + Math.floor(i / 3), 1, 1, C.ink));
-  }
 }
 
 // ---- The renderer ----
@@ -282,7 +274,7 @@ function render(g, view, { offBys, backdrop, flying = null, burst = null, bow = 
     drawTarget(g, project);
     offBys.forEach((d, i) => {
       if (d === null || flying?.slot === i) return;
-      drawArrow(g, project, restingPlace(i, d), { label: i + 1 });
+      drawArrow(g, project, restingPlace(i, d));
     });
   };
   for (const thing of world.things) {
@@ -314,7 +306,7 @@ function render(g, view, { offBys, backdrop, flying = null, burst = null, bow = 
   }
   if (flying) {
     if (flying.speed) drawWind(g, view, time);
-    drawArrow(g, project, flying.pose, { spin: flying.spin, label: 0 });
+    drawArrow(g, project, flying.pose, { spin: flying.spin });
   }
   if (bow) drawBow(g, bow);
 }
