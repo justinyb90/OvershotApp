@@ -9,7 +9,7 @@ Run it: `npx serve site` (or any static server), then open the address it prints
 
 - `round.js`: the questions, answers and sources. Swap this file to try another topic.
 - `logic.js`: scoring (same formula as `src/lib/scoring.ts`, with a 10-second clock), rings, scorecard wording.
-- `target.js`: the target and arrows. `card.js`: the scorecard image. `app.js`: the screens.
+- `scene.js`: the pixel-art range, camera and arrow flight, drawn on one canvas with no libraries. `card.js`: the scorecard image. `app.js`: the screens.
 
 Before a real daily launch: answers must come from the server after each guess (here they ship with the page),
 and the percentile against other players needs stored results.

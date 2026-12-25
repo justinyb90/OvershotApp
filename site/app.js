@@ -1,13 +1,14 @@
 import { drawCard } from './card.js';
 import { BOARD_EDGE, MAX_SHOT, SHOT_SECONDS, offByText, resultFor, resultText, totalScore } from './logic.js';
 import { round } from './round.js';
-import { logoSvg, targetSvg } from './target.js';
+import { createScene, pixelLogo } from './scene.js';
 
 const TAGLINE = 'Think you know? Prove it.';
 const KEY = `overshot:${round.id}`;
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scene = createScene($('scene'), $('stage'), { calm });
 
 /** Finished shots. The yes/no answer is kept only in `opinion`, in memory: never saved, never sent. */
 let shots = load();
@@ -31,13 +32,12 @@ function save() {
 
 const results = () => shots.map((s, i) => resultFor(s, round.guesses[i]));
 
-/** Swaps the panel, redraws the target, and moves focus to the heading for screen readers. */
-function show(html, { progress = '', fresh = -1, end = false } = {}) {
+/** Swaps the panel, points the camera, and moves focus to the heading for screen readers. */
+function show(html, { progress = '', board = false, end = false } = {}) {
   panel.innerHTML = html;
   $('progress').textContent = progress;
-  $('stage').innerHTML = targetSvg(results().map((r) => r.offBy), { fresh });
-  $('stage').className = fresh >= 0 && results()[fresh].ring ? 'hit' : '';
   $('app').className = end ? 'end' : '';
+  scene.show(board || end ? 'board' : 'range', results().map((r) => r.offBy));
   const heading = panel.querySelector('h1, h2');
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
@@ -123,7 +123,10 @@ function shoot(n) {
     document.removeEventListener('visibilitychange', onHide);
     shots[n] = shot;
     save();
-    reveal(n);
+    if (shot.status !== 'hit') return reveal(n);
+    // The panel gets out of the way for the flight.
+    $('app').className = 'flying';
+    scene.fly(n, results()[n].offBy).then(() => reveal(n));
   };
   const release = () =>
     finish(value === null ? { status: 'late' } : { status: 'hit', guess: value, seconds: Math.min(SHOT_SECONDS, elapsed()) });
@@ -166,14 +169,14 @@ function reveal(n) {
       <p class="small soft">Source: ${sourceLink(q.source)}</p>
     </div>
     <button class="go late-in" id="next">${last ? 'See your scorecard' : 'Next arrow'}</button>`,
-  { progress: `Arrow ${n + 1} of ${round.guesses.length}`, fresh: r.status === 'hit' ? n : -1 });
+  { progress: `Arrow ${n + 1} of ${round.guesses.length}`, board: true });
   $('next').onclick = () => (last ? finale() : shoot(n + 1));
   if (!calm && r.status === 'hit') countUp($('real'), r.guess, q.answer);
 }
 
-/** Rolls the real number from the player's guess to the answer, once the arrow has landed. */
+/** Rolls the real number from the player's guess to the answer. */
 function countUp(el, from, to) {
-  const start = performance.now() + 900;
+  const start = performance.now() + 450;
   const step = (now) => {
     const t = Math.min(1, Math.max(0, (now - start) / 700));
     el.textContent = `${Math.round(from + (to - from) * (1 - (1 - t) ** 3))}%`;
@@ -271,7 +274,7 @@ async function shareCard(blob) {
 let downloads = null;
 self.claude?.use?.('downloads').then((d) => (downloads = d), () => {});
 
-$('logo').innerHTML = `${logoSvg}<span aria-hidden="true">overshot</span>`;
+$('logo').prepend(pixelLogo());
 if (shots.length === round.guesses.length) finale();
 else if (shots.length) reveal(shots.length - 1);
 else home();
