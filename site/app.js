@@ -1,5 +1,6 @@
 import { drawCard } from './card.js';
 import { BOARD_EDGE, MAX_SHOT, SHOT_SECONDS, offByText, resultFor, resultText, totalScore } from './logic.js';
+import { record, startReplay } from './record.js';
 import { round } from './round.js';
 import { createScene, pixelLogo } from './scene.js';
 
@@ -13,7 +14,7 @@ const panel = $('panel');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const scene = createScene($('scene'), $('stage'), { calm });
 
-/** Finished shots. The yes/no answer is kept only in `opinion`, in memory: never saved, never sent. */
+/** Finished shots. The yes/no answer isn't kept on the device: it lives in `opinion` until the page closes. */
 let shots = load();
 let opinion = null;
 
@@ -61,13 +62,14 @@ function ask() {
     <p class="soft">First, what do you think?</p>
     <h2>${round.opinion}</h2>
     <div class="pair"><button id="yes">Yes</button><button id="no">No</button></div>
-    <p class="soft small">Your answer isn’t scored, saved or sent anywhere.</p>`, { progress: round.label });
+    <p class="soft small">This one isn’t scored.</p>`, { progress: round.label });
   $('yes').onclick = () => brief('yes');
   $('no').onclick = () => brief('no');
 }
 
 function brief(answer) {
   opinion = answer;
+  record(0, { status: 'hit', guess: answer === 'yes' ? 1 : 0 });
   show(`
     <h2>Now guess how everyone else answered</h2>
     <p>Two arrows are for Democrats and Republicans. One may be your side. We don’t ask which. The other ${COUNT[hardNumbers].toLowerCase()} are hard numbers.</p>
@@ -126,6 +128,7 @@ function shoot(n) {
     document.removeEventListener('visibilitychange', onHide);
     shots[n] = shot;
     save();
+    record(n + 1, shot);
     if (shot.status !== 'hit') return reveal(n);
     // The panel gets out of the way for the flight.
     $('app').className = 'flying';
@@ -224,6 +227,7 @@ async function finale() {
   $('reset').onclick = () => {
     shots = [];
     opinion = null;
+    startReplay();
     try {
       localStorage.removeItem(KEY);
     } catch {
