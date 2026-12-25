@@ -27,6 +27,10 @@ p { margin: 0; }
 .soft { color: var(--muted); }
 .small { font-size: 14px; }
 a { color: var(--red); font-weight: 600; }
+a.go { display: grid; place-items: center; min-height: 54px; background: var(--fill); box-shadow: inset 0 -5px 0 #8A0A20; color: #fff; font-size: 17px; font-weight: 700; text-decoration: none; }
+#app.page { max-width: 640px; }
+.page h2 { font-size: 20px; margin-top: 6px; }
+.foot { text-align: center; }
 
 button { font: inherit; font-weight: 700; font-size: 17px; line-height: 1.2; min-height: 54px; border: 0; box-shadow: inset 0 -5px 0 var(--line); background: var(--card); color: var(--ink); padding: 0 18px; cursor: pointer; width: 100%; }
 button.go { background: var(--fill); box-shadow: inset 0 -5px 0 #8A0A20; color: #fff; }
@@ -85,7 +89,7 @@ button.quiet { background: none; box-shadow: none; color: var(--muted); font-siz
 @media (min-width: 860px) {
   #app.end { max-width: 960px; }
   .end #panel { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 16px 24px; padding: 24px; }
-  .end #panel > h2, .end #panel > .quiet { grid-column: 1 / -1; }
+  .end #panel > h2, .end #panel > .quiet, .end #panel > .foot { grid-column: 1 / -1; }
   .mine { gap: 14px; }
   .end .card { align-content: space-between; padding: 20px; }
 }

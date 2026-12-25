@@ -8,6 +8,7 @@ Answers are saved anonymously (Justin, Dec 24): the yes/no and each guess go to 
 the Cloudflare D1 database `overshot-answers` (`worker/schema.sql`). Each play-through gets a random id. No names, emails, IP
 addresses, locations or party are saved, only the day. Replays are marked, so leave them out (`replay = 0`) when counting.
 Call the results "Overshot players", never "Americans": they aren't a representative sample.
+`privacy.html` tells players what is saved. Keep it in step with what the Worker stores.
 
 It's hosted as the Cloudflare Worker `overshot` (static files plus `worker/index.js`, see `wrangler.jsonc`) at overshotapp.com.
 Deploy: `npx wrangler deploy`.

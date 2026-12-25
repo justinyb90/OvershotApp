@@ -8,6 +8,7 @@ const COUNT = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 const arrows = round.guesses.length;
 const hardNumbers = arrows - round.guesses.filter((q) => q.group).length;
 const TAGLINE = 'Think you know? Prove it.';
+const PRIVACY = '<a href="privacy.html">Privacy</a>';
 const KEY = `overshot:${round.id}`;
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
@@ -53,7 +54,7 @@ function home() {
     <h1>${TAGLINE}</h1>
     <p>One topic. ${COUNT[arrows]} arrows. Guess the real numbers: the closer you are, the nearer you land to the bullseye.</p>
     <button class="go" id="start">I’m ready</button>
-    <p class="soft small">Takes about two minutes. Stay on this page while you play.</p>`, { progress: round.label });
+    <p class="soft small">Takes about two minutes. Stay on this page while you play. ${PRIVACY}</p>`, { progress: round.label });
   $('start').onclick = ask;
 }
 
@@ -222,7 +223,8 @@ async function finale() {
       <p class="small soft">Sources: ${[...new Set(round.guesses.map((q) => q.source))].map(sourceLink).join('; ')}</p>
       <p class="small soft">An arrow misses the board at ${BOARD_EDGE} or more points off. Faster close shots earn up to 20 extra points.</p>
     </div>
-    <button class="quiet" id="reset">Play again (test version only)</button>`, { progress: round.label, end: true });
+    <button class="quiet" id="reset">Play again (test version only)</button>
+    <p class="small foot">${PRIVACY}</p>`, { progress: round.label, end: true });
 
   $('reset').onclick = () => {
     shots = [];
