@@ -1,6 +1,12 @@
 {
-  // The web game: static files from site/, no server code.
+  // The web game: static files from site/, plus one endpoint that saves answers anonymously.
   "name": "overshot",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./site" }
+  "assets": { "directory": "./site" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "overshot-answers", "database_id": "01c4817d-e847-40d3-927e-7fce592553ba" }
+  ],
+  // Requests per minute from one address. A round is 6, so a whole room on one wifi network fits.
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } }]
 }

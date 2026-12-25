@@ -1,16 +1,21 @@
 import { drawCard } from './card.js';
 import { BOARD_EDGE, MAX_SHOT, SHOT_SECONDS, offByText, resultFor, resultText, totalScore } from './logic.js';
+import { record, startReplay } from './record.js';
 import { round } from './round.js';
 import { createScene, pixelLogo } from './scene.js';
 
+const COUNT = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+const arrows = round.guesses.length;
+const hardNumbers = arrows - round.guesses.filter((q) => q.group).length;
 const TAGLINE = 'Think you know? Prove it.';
+const PRIVACY = '<a href="privacy.html">Privacy</a>';
 const KEY = `overshot:${round.id}`;
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const scene = createScene($('scene'), $('stage'), { calm });
 
-/** Finished shots. The yes/no answer is kept only in `opinion`, in memory: never saved, never sent. */
+/** Finished shots. The yes/no answer isn't kept on the device: it lives in `opinion` until the page closes. */
 let shots = load();
 let opinion = null;
 
@@ -47,9 +52,9 @@ function show(html, { progress = '', board = false, end = false } = {}) {
 function home() {
   show(`
     <h1>${TAGLINE}</h1>
-    <p>One topic. Three arrows. Guess the real numbers: the closer you are, the nearer you land to the bullseye.</p>
+    <p>One topic. ${COUNT[arrows]} arrows. Guess the real numbers: the closer you are, the nearer you land to the bullseye.</p>
     <button class="go" id="start">I’m ready</button>
-    <p class="soft small">Takes about a minute. Stay on this page while you play.</p>`, { progress: round.label });
+    <p class="soft small">Takes about two minutes. Stay on this page while you play. ${PRIVACY}</p>`, { progress: round.label });
   $('start').onclick = ask;
 }
 
@@ -58,18 +63,19 @@ function ask() {
     <p class="soft">First, what do you think?</p>
     <h2>${round.opinion}</h2>
     <div class="pair"><button id="yes">Yes</button><button id="no">No</button></div>
-    <p class="soft small">Your answer isn’t scored, saved or sent anywhere.</p>`, { progress: round.label });
+    <p class="soft small">This one isn’t scored.</p>`, { progress: round.label });
   $('yes').onclick = () => brief('yes');
   $('no').onclick = () => brief('no');
 }
 
 function brief(answer) {
   opinion = answer;
+  record(0, { status: 'hit', guess: answer === 'yes' ? 1 : 0 });
   show(`
     <h2>Now guess how everyone else answered</h2>
-    <p>Two arrows are for Democrats and Republicans. One may be your side. We don’t ask which. The third is a hard number.</p>
+    <p>Two arrows are for Democrats and Republicans. One may be your side. We don’t ask which. The other ${COUNT[hardNumbers].toLowerCase()} are hard numbers.</p>
     <p class="soft">${SHOT_SECONDS} seconds each. When time runs out, your arrow flies wherever you’re aiming.</p>
-    <button class="go" id="shoot">Take aim</button>`, { progress: `${round.guesses.length} arrows` });
+    <button class="go" id="shoot">Take aim</button>`, { progress: `${arrows} arrows` });
   $('shoot').onclick = () => shoot(0);
 }
 
@@ -123,6 +129,7 @@ function shoot(n) {
     document.removeEventListener('visibilitychange', onHide);
     shots[n] = shot;
     save();
+    record(n + 1, shot);
     if (shot.status !== 'hit') return reveal(n);
     // The panel gets out of the way for the flight.
     $('app').className = 'flying';
@@ -201,24 +208,28 @@ async function finale() {
   const max = rs.length * MAX_SHOT;
   show(`
     <h2>Your scorecard</h2>
+    <div class="mine">
     <img id="card" alt="Scorecard: ${rs.map((r, i) => `arrow ${i + 1}, ${offByText(r).toLowerCase()}`).join('; ')}. ${total} of ${max} points.">
     <div class="pair"><button class="go" id="share">Share card</button><button id="copy">Copy as text</button></div>
     <p class="small soft" id="msg" role="status"></p>
     <p class="small soft">The card doesn’t show the topic or the answers, so friends can still play.</p>
+    </div>
     <div class="card">
       <h3>What the numbers say</h3>
       ${gapLine(rs)}
       ${round.guesses.map((q, i) => `<div class="row"><div><span>${q.short}</span><span>${q.answer}%</span></div>${bar(q.answer, rs[i].guess)}</div>`).join('')}
       <p class="small soft">White bar: the real number. Red mark: your guess.</p>
       <p class="small soft">${round.footnote}</p>
-      <p class="small soft">Sources: ${[...new Set(round.guesses.map((q) => q.source))].map(sourceLink).join(' and ')}</p>
+      <p class="small soft">Sources: ${[...new Set(round.guesses.map((q) => q.source))].map(sourceLink).join('; ')}</p>
       <p class="small soft">An arrow misses the board at ${BOARD_EDGE} or more points off. Faster close shots earn up to 20 extra points.</p>
     </div>
-    <button class="quiet" id="reset">Play again (test version only)</button>`, { progress: round.label, end: true });
+    <button class="quiet" id="reset">Play again (test version only)</button>
+    <p class="small foot">${PRIVACY}</p>`, { progress: round.label, end: true });
 
   $('reset').onclick = () => {
     shots = [];
     opinion = null;
+    startReplay();
     try {
       localStorage.removeItem(KEY);
     } catch {
