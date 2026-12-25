@@ -1,7 +1,7 @@
-// The web game's server code: saves answers anonymously. Everything else is a static file from site/.
+// The web game's server code: hands out the day's round and saves answers anonymously. Everything else is a static file from site/.
 // The player's IP address is used only to limit request rates and is never saved.
 import { SHOT_SECONDS } from '../site/logic.js';
-import { round } from '../site/round.js';
+import { roundFor, startedRounds } from './rounds.js';
 
 const MAX_BODY = 500;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -9,14 +9,17 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 const between = (n, lo, hi) => typeof n === 'number' && n >= lo && n <= hi;
 
 /** Turns a request body into a row, or null if any part of it isn't something the game sends. */
-export function parseAnswer(text) {
+export function parseAnswer(text, now = new Date()) {
   let a;
   try {
     a = JSON.parse(text);
   } catch {
     return null;
   }
-  if (!a || !UUID.test(a.play) || a.round !== round.id) return null;
+  if (!a || !UUID.test(a.play)) return null;
+  // Earlier rounds still count: someone may have started just before midnight.
+  const round = startedRounds(now).find((r) => r.id === a.round);
+  if (!round) return null;
   if (!Number.isInteger(a.arrow) || !between(a.arrow, 0, round.guesses.length)) return null;
   const row = { play: a.play, round: a.round, arrow: a.arrow, replay: a.replay === true ? 1 : 0, status: a.status, guess: null, seconds: null };
   if (a.arrow === 0) return a.status === 'hit' && (a.guess === 0 || a.guess === 1) ? { ...row, guess: a.guess } : null;
@@ -42,7 +45,9 @@ async function saveAnswer(request, env) {
 
 const worker = {
   async fetch(request, env) {
-    if (new URL(request.url).pathname === '/api/answer') return saveAnswer(request, env);
+    const { pathname } = new URL(request.url);
+    if (pathname === '/api/round') return Response.json(roundFor(new Date()), { headers: { 'Cache-Control': 'no-store' } });
+    if (pathname === '/api/answer') return saveAnswer(request, env);
     return new Response('Not found', { status: 404 });
   },
 };

@@ -1,6 +1,6 @@
 // Sends each answer to the server (worker/index.js), tied to a random id for this play-through and nothing else.
 // If sending fails, the round carries on without it.
-import { round } from './round.js';
+import { round } from './today.js';
 
 const KEY = `overshot:${round.id}:play`;
 let play = null;
