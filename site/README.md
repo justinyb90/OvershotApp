@@ -1,7 +1,7 @@
 # Overshot web: playable test round
 
-A static, mobile-first page with one day's round in the Dec 23 format: a yes/no question, three timed guesses
-on the same topic (two parties, one hard number), an archery target, and a shareable scorecard.
+A static, mobile-first page with one day's round in the Dec 23 format: a yes/no question, five timed guesses
+on the same topic (two parties, three hard numbers), an archery target, and a shareable scorecard.
 No build step, no accounts, no backend. The yes/no answer stays in memory; only the guesses are kept, in the
 player's own browser.
 

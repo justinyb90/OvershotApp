@@ -42,12 +42,14 @@ export async function drawCard(results, label) {
   g.fillRect(0, SCENE_H, W, H - SCENE_H);
   text(titleFor(total, max), 60, 1038, 124, 400, '#FFFFFF', 'left', DISPLAY);
   text(`${total} of ${max} points`, 60, 1088, 36, 600, '#FFFFFF');
+  const gap = 14;
+  const box = (W - 120 - gap * (results.length - 1)) / results.length;
   results.forEach((r, i) => {
-    const x = 60 + i * 325;
+    const x = 60 + i * (box + gap);
     g.fillStyle = '#9E0B23';
-    g.fillRect(x + 8, 1122, 294, 104);
-    g.fillRect(x, 1130, 310, 88);
-    text(offByText(r), x + 155, 1188, 42, 800, '#FFFFFF', 'center');
+    g.fillRect(x + 8, 1122, box - 16, 104);
+    g.fillRect(x, 1130, box, 88);
+    text(offByText(r), x + box / 2, 1186, Math.min(42, box / 5.4), 800, '#FFFFFF', 'center');
   });
   text('Think you know? Prove it.', 60, 1302, 66, 400, '#FFFFFF', 'left', DISPLAY);
   text(SITE, W - 60, 1298, 34, 600, '#FFFFFF', 'right');

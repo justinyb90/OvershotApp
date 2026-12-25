@@ -16,8 +16,8 @@ const BOARD_R = 0.9;
 const ARCHER = { x: 0, y: 1.7, z: -26 };
 
 /** Fixed direction per arrow, so where it lands shows how far off it was but not over or under. */
-const ANGLES = [150, 335, 250];
-const FALLEN_X = [-1, 1, 0.35];
+const ANGLES = [150, 335, 250, 70, 200];
+const FALLEN_X = [-1, 1, 0.35, -0.35, 0.68];
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
