@@ -1,0 +1,82 @@
+/* Colors from src/theme.ts (navy and red). One look in light and dark mode: it's a scene at dusk. */
+:root {
+  color-scheme: dark;
+  --bg: #0B1730; --card: #14223F; --line: #24365E; --ink: #F4F2EC; --muted: #A9B4CC;
+  --red: #FF5C6C; --fill: #C8102E; --off: #22335A; --edge: #F4F2EC; --display: "Jersey 20", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.5 "Plus Jakarta Sans", system-ui, sans-serif; overflow-x: clip; }
+#app { position: relative; min-height: 100%; max-width: 480px; margin: 0 auto; padding: 0 20px 20px; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; justify-content: space-between; height: 60px; position: relative; z-index: 1; }
+#logo { display: flex; align-items: center; gap: 8px; text-shadow: 2px 2px 0 var(--bg); font: 400 36px/1 var(--display); }
+#logo canvas { width: 38px; image-rendering: pixelated; }
+#progress { text-shadow: 1px 1px 0 var(--bg), 0 0 6px var(--bg); color: var(--ink); font-weight: 600; font-size: 14px; }
+
+#scene { position: fixed; inset: 0; image-rendering: pixelated; }
+#stage { flex: 1 1 200px; min-height: 190px; }
+#panel { position: relative; background: var(--bg); border: 4px solid var(--edge); box-shadow: 0 0 0 4px var(--bg), 0 8px 0 4px #060D1D; margin: 4px 0 8px; padding: 16px; display: grid; gap: 14px; }
+.end #stage { display: none; }
+.flying #panel, .flying #progress { text-shadow: 1px 1px 0 var(--bg), 0 0 6px var(--bg); visibility: hidden; }
+
+h1 { font: 400 clamp(44px, 14vw, 58px)/.9 var(--display); margin: 0; text-wrap: balance; }
+h2 { font-size: 24px; line-height: 1.2; letter-spacing: -.5px; font-weight: 800; margin: 0; text-wrap: balance; }
+h3 { font-size: 18px; margin: 0; font-weight: 800; }
+h1:focus, h2:focus { outline: none; }
+p { margin: 0; }
+.soft { color: var(--muted); }
+.small { font-size: 14px; }
+a { color: var(--red); font-weight: 600; }
+
+button { font: inherit; font-weight: 700; font-size: 17px; line-height: 1.2; min-height: 54px; border: 0; box-shadow: inset 0 -5px 0 var(--line); background: var(--card); color: var(--ink); padding: 0 18px; cursor: pointer; width: 100%; }
+button.go { background: var(--fill); box-shadow: inset 0 -5px 0 #8A0A20; color: #fff; }
+button:active:enabled { box-shadow: none; transform: translateY(2px); }
+button:disabled { background: var(--off); box-shadow: none; color: var(--muted); cursor: default; }
+button.quiet { background: none; box-shadow: none; color: var(--muted); font-size: 14px; font-weight: 600; min-height: 44px; text-decoration: underline; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Numbers stay in Plus Jakarta Sans: a 2 or a 5 must never be mistaken for an 8. */
+.timer { display: flex; align-items: center; gap: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.timer div { flex: 1; height: 8px; background: var(--line); overflow: hidden; }
+.timer i { display: block; height: 100%; background: var(--red); transform-origin: left; }
+.timer output { width: 2ch; text-align: right; font-size: 20px; color: var(--red); }
+.aim { display: grid; grid-template-columns: 54px 1fr 54px; align-items: center; }
+.aim output { text-align: center; font-weight: 800; font-size: 52px; line-height: 56px; letter-spacing: -2px; color: var(--red); font-variant-numeric: tabular-nums; }
+.aim output.idle { font-size: 18px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.aim button { padding: 0; font-size: 26px; }
+.slider { position: relative; height: 56px; touch-action: none; cursor: pointer; margin: 0 14px; -webkit-user-select: none; user-select: none; }
+.slider::before, .slider b { content: ""; position: absolute; top: 23px; height: 10px; left: -14px; }
+.slider::before { right: -14px; background: var(--line); }
+.slider b { background: var(--fill); width: calc(var(--v) * 1% + 14px); }
+.slider i { position: absolute; top: 10px; left: calc(var(--v) * 1%); margin-left: -18px; width: 36px; height: 36px; background: var(--card); border: 5px solid var(--red); }
+.slider.idle b { display: none; }
+.slider.idle i { border: 2px dashed var(--muted); }
+.slider input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.slider:has(input:focus-visible) i { outline: 3px solid #fff; outline-offset: 2px; }
+.ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; margin-top: -14px; }
+
+/* Reveal and results */
+.score { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pill { background: #3A1826; color: #FF8A95; font-weight: 700; font-size: 14px; padding: 5px 12px; }
+.card { display: grid; gap: 12px; }
+.end .card { background: var(--card); padding: 16px; }
+.nums { display: flex; justify-content: space-between; align-items: end; }
+.nums div { font-size: 14px; color: var(--muted); font-weight: 600; }
+.nums div + div { text-align: right; }
+.nums strong { display: block; font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: -1px; color: var(--red); font-variant-numeric: tabular-nums; }
+.nums .real strong { color: #fff; font-size: 52px; }
+.bar { position: relative; height: 12px; background: var(--line); }
+.bar i { display: block; height: 100%; background: #fff; }
+.bar u { position: absolute; top: -6px; width: 6px; height: 24px; margin-left: -3px; background: var(--red); box-shadow: 0 0 0 2px var(--card); }
+.row { display: grid; gap: 8px; }
+.row > div:first-child { display: flex; justify-content: space-between; font-weight: 700; }
+#card { width: 100%; aspect-ratio: 4/5; display: block; background: var(--card); }
+#msg:empty { display: none; }
+#msg { text-align: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .late-in { animation: rise .35s ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+}
+@media (max-height: 640px) { #stage { flex-basis: 115px; min-height: 0; } .aim output { font-size: 44px; } #panel { gap: 8px; padding: 12px; } h2 { font-size: 21px; } }
