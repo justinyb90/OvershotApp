@@ -420,15 +420,31 @@ const work = {
 /** In date order, one per day. The last one stays up until the next is added. */
 export const rounds = [immigration, guns, kennedy, taxes, abortion, nuclear, marriage, work];
 
-/** The game day as YYYY-MM-DD: the date in New York, so everyone changes round at the same moment. */
-export const gameDay = (now) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(now);
+const HOUR = 3_600_000;
+const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 
-/** Rounds that have started. Everyone gets the last of these. */
-export const startedRounds = (now) => rounds.filter((r, i) => i === 0 || r.date <= gameDay(now));
+/** The latest date anywhere on Earth (UTC+14). */
+const lastDay = (now) => utcDay(+now + 14 * HOUR);
 
-/** What the browser gets: today's round, its number, and whether another follows tomorrow. Nothing about later rounds. */
-export function roundFor(now) {
-  const n = startedRounds(now).length;
+/**
+ * The player's own date (YYYY-MM-DD), so rounds change at their midnight (Justin, Dec 25). It comes from their device, so it's
+ * held to dates that exist somewhere right now: setting the clock ahead can't open next week's rounds.
+ */
+export function playerDay(day, now) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(day)) return utcDay(+now - 12 * HOUR);
+  const first = utcDay(+now - 12 * HOUR);
+  const last = lastDay(now);
+  return day < first ? first : day > last ? last : day;
+}
+
+const startedBy = (day) => rounds.filter((r, i) => i === 0 || r.date <= day);
+
+/** Rounds that have started for anyone, anywhere. */
+export const startedRounds = (now) => startedBy(lastDay(now));
+
+/** What the browser gets: the round for that day, its number, and whether another follows. Nothing about later rounds. */
+export function roundFor(day) {
+  const n = startedBy(day).length;
   const { date, ...round } = rounds[n - 1];
   return { ...round, label: `Round ${n}`, more: n < rounds.length };
 }

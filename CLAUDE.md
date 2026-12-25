@@ -219,6 +219,7 @@ day_total  = main score + follow-up points           -- max 120 + 2 * 240 = 600
 - Streaks are derived from `attempts`, with `current_streak` / `longest_streak` cached on `users` after each finished attempt.
 - Follow-ups never affect the streak.
 - **[GUESS] Game day** = calendar date in `America/New_York`, so everyone gets the same question at the same time.
+  The web game (`site/`) is different: rounds change at midnight on each player's own clock (Justin, Dec 25).
 
 ---
 

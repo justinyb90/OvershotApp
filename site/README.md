@@ -16,7 +16,7 @@ Deploy: `npx wrangler deploy`.
 Run it: `npx wrangler dev`, which also serves the day's round. For a local database, first run
 `npx wrangler d1 execute overshot-answers --local --file worker/schema.sql`. Tests: `npm test`.
 
-- `worker/rounds.js`: every round's questions, answers and sources, each with the date it starts (midnight Eastern). Add new
+- `worker/rounds.js`: every round's questions, answers and sources, each with the date it starts (midnight where the player is; Justin, Dec 25). Add new
   rounds at the end and deploy. The last one stays up until another is added.
 - `today.js`: fetches the day's round from `/api/round`. Later rounds are never sent to the browser.
 - `logic.js`: scoring (same formula as `src/lib/scoring.ts`, with a 10-second clock), rings, scorecard wording.

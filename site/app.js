@@ -216,7 +216,7 @@ async function finale() {
     <div class="pair"><button class="go" id="share">Share card</button><button id="copy">Copy as text</button></div>
     <p class="small soft" id="msg" role="status"></p>
     <p class="small soft">The card doesn’t show the topic or the answers, so friends can still play.</p>
-    ${round.more ? '<p><strong>New topic at midnight Eastern.</strong></p>' : ''}
+    ${round.more ? '<p><strong>New topic at midnight.</strong></p>' : ''}
     </div>
     <div class="card">
       <h3>What the numbers say</h3>
